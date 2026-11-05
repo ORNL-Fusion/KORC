@@ -88,7 +88,7 @@ class pyzspline_interp3():
             print(self.ID)
         
         # Load the shared library
-        pre_lib = ctypes.CDLL(self.pre_lib_path) # For some reason, this needs to be imported first to avoid a netCDF error when loading libpspline. Not sure why.
+        #self.pre_lib = ctypes.CDLL(self.pre_lib_path) # For some reason, this needs to be imported first to avoid a netCDF error when loading libpspline. Not sure why.
         self.lib = ctypes.CDLL(self.lib_path, mode=ctypes.RTLD_GLOBAL)
 
         # Define necessary ctypes types
