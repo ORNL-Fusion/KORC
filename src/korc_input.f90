@@ -237,6 +237,7 @@ module korc_input
     ! In (R,PHI,Z) [m,deg,m]
   REAL(rp), DIMENSION(2) :: DiMESdims = (/0.025,0.01/)
     ! In (radius of semi-spheriod, height of semi-spheriod) [m,m]
+  INTEGER :: field_period = 1
 
   !! -----------------------------------------------
   !! plasmaProfiles
@@ -480,7 +481,7 @@ CONTAINS
          dim_1D,dt_E_SC,Ip_exp,PSIp_lim,Dim2x1t,t0_2x1t,E_2x1t,ReInterp_2x1t, &
          ind0_2x1t,PSIp_0,B1field,psip_conv,MARS_AMP_Scale,Analytic_D3D_IWL, &
          ntiles,circumradius,AORSA_AMP_Scale,AORSA_freq,AORSA_nmode,AORSA_mmode,width,psir,E1field, &
-         useLCFS,useDiMES,DiMESloc,DiMESdims,MARS_phase,MARS_max,MARS_quas_fac
+         useLCFS,useDiMES,DiMESloc,DiMESdims,MARS_phase,MARS_max,MARS_quas_fac,field_period
     NAMELIST /plasmaProfiles/ radius_profile,ne_profile,neo,n_ne,a_ne, &
          Te_profile,Teo,n_Te,a_Te,n_REr0,n_tauion,n_lamfront,n_lamback, &
          Zeff_profile,Zeffo,n_Zeff,a_Zeff,filename,axisymmetric, &

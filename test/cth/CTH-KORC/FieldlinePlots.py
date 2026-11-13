@@ -155,6 +155,48 @@ interpolator = pyzspline_interp3(**pspline_params)
 interp_val = interpolator.run_interp(y1=R_interp, y2=PHI_interp, y3=Z_interp, method='cloud')
 interpolator.clear_splines()
 
+#%%
+
+create_input=0
+
+if create_input==1:
+    
+    NR=np.shape(raxis)[0]
+    NZ=np.shape(zaxis)[0]
+    NPHI=np.shape(phiaxis)[0]
+    
+    filename='CTH_22021641_1.62_0.vmec.h5'
+
+    with h5py.File(filename, "w") as f:
+        dset=f.create_dataset('NR',(1,),dtype='i')
+        dset[0]=NR
+        dset=f.create_dataset('NZ',(1,),dtype='i')
+        dset[0]=NZ
+        dset=f.create_dataset('NPHI',(1,),dtype='i')
+        dset[0]=NPHI
+        dset=f.create_dataset('R',(NR,),dtype='f')
+        dset[:]=raxis
+        dset=f.create_dataset('Z',(NZ,),dtype='f')
+        dset[:]=zaxis
+        dset=f.create_dataset('PHI',(NPHI,),dtype='f')
+        dset[:]=phiaxis
+        dset=f.create_dataset('FLAG',(NZm,NPHIm,NRm),dtype='i')
+        dset[:,:]=np.transpose(flag[:,:,:])
+        dset=f.create_dataset('ReBR',(NZm,NPHIm,NRm),dtype='f')
+        dset[:,:]=ReBR.transpose((2,1,0))
+        dset=f.create_dataset('ReBZ',(NZm,NPHIm,NRm),dtype='f')
+        dset[:,:]=ReBZ.transpose((2,1,0))
+        dset=f.create_dataset('ReBPHI',(NZm,NPHIm,NRm),dtype='f')
+        dset[:,:]=ReBPHI.transpose((2,1,0))
+        dset=f.create_dataset('Bo',(1,),dtype='f')
+        dset[0]=Bcentr
+        dset=f.create_dataset('Ro',(1,),dtype='f')
+        dset[0]=Rcentr
+        dset=f.create_dataset('Zo',(1,),dtype='f')
+        dset[0]=0 
+        dset=f.create_dataset('Eo',(1,),dtype='f')
+        dset[0]=0
+
 
 # In[ ]:
 

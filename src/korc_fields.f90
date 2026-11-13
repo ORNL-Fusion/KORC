@@ -1607,6 +1607,8 @@ subroutine initialize_fields(params,F)
       F%FlatWall = FlatWall
       F%RZwall = RZwall
 
+      F%field_period=field_period
+
   if (params%field_model(1:10).eq.'ANALYTICAL') then
       !    CASE('ANALYTICAL')
       ! Load the parameters of the analytical magnetic field
