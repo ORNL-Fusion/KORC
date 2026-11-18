@@ -39,13 +39,13 @@
   rmin = 0.9
   zmax = 0.6
   zmin = -0.6
-  outputs_list = '{X,Y,V,B,E,g,eta,PSIp,flagCon,flagCol}' 
+  outputs_list = '{X,Y,V,B,E,g,eta,PSIp,flagCon,flagCol,flagRE}' 
     ! List of outputs
     !'{X,Y,V,E,B,g,mu,eta,Prad,Pin,flagCon,flagCol,gradB,
     !  curlb,ne,Te,Zeff,PSIp,nimp}'
   HDF5_error_handling = T
   FO_GC_compare = F
-  orbit_model = 'FO'
+  orbit_model = 'FOB'
     ! 'FO' for full orbit, 'GCpre' for guiding center with pre-computed
     ! auxiliary fields, 'GCgrad' for guiding center with auxiliary
     ! fields computed with PSPLINE.
@@ -64,12 +64,13 @@
   runaway = T
   ppp = 1
     ! Number of particles per process (mpi)
-!  pinit = 1000
+  pinit = 1
   q = -1.0
     ! Electric charge
   m = 1.0
     ! In units of electron mass
   !spatial_distribution = 'MH_psi'
+  !spatial_distribution = 'TORUS'
   spatial_distribution = 'TRACER'
     ! Options are: 'UNIFORM', 'DISK', 'TORUS', 'EXPONENTIAL-TORUS',
     ! 'GAUSSIAN-TORUS', 'ELLIPTIC-TORUS', 'EXPONENTIAL-ELLIPTIC-TORUS',
@@ -80,7 +81,7 @@
     ! In degrees
   Zo = 0.0
   r_inner = 0.0
-  r_outter = 0.49
+  r_outter = 0.2
   shear_factor = 0.35
   sigmaR = 1.e6
   sigmaZ = 0.2
@@ -126,6 +127,6 @@
   axisymmetric_fields = F
   Bflux = F
   Bflux3D = F
-  Efield = F
+  Efield = T
   field_period=5
 /

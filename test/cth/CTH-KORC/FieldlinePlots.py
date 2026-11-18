@@ -155,48 +155,6 @@ interpolator = pyzspline_interp3(**pspline_params)
 interp_val = interpolator.run_interp(y1=R_interp, y2=PHI_interp, y3=Z_interp, method='cloud')
 interpolator.clear_splines()
 
-#%%
-
-create_input=0
-
-if create_input==1:
-    
-    NR=np.shape(raxis)[0]
-    NZ=np.shape(zaxis)[0]
-    NPHI=np.shape(phiaxis)[0]
-    
-    filename='CTH_22021641_1.62_0.vmec.h5'
-
-    with h5py.File(filename, "w") as f:
-        dset=f.create_dataset('NR',(1,),dtype='i')
-        dset[0]=NR
-        dset=f.create_dataset('NZ',(1,),dtype='i')
-        dset[0]=NZ
-        dset=f.create_dataset('NPHI',(1,),dtype='i')
-        dset[0]=NPHI
-        dset=f.create_dataset('R',(NR,),dtype='f')
-        dset[:]=raxis
-        dset=f.create_dataset('Z',(NZ,),dtype='f')
-        dset[:]=zaxis
-        dset=f.create_dataset('PHI',(NPHI,),dtype='f')
-        dset[:]=phiaxis
-        dset=f.create_dataset('FLAG',(NZm,NPHIm,NRm),dtype='i')
-        dset[:,:]=np.transpose(flag[:,:,:])
-        dset=f.create_dataset('ReBR',(NZm,NPHIm,NRm),dtype='f')
-        dset[:,:]=ReBR.transpose((2,1,0))
-        dset=f.create_dataset('ReBZ',(NZm,NPHIm,NRm),dtype='f')
-        dset[:,:]=ReBZ.transpose((2,1,0))
-        dset=f.create_dataset('ReBPHI',(NZm,NPHIm,NRm),dtype='f')
-        dset[:,:]=ReBPHI.transpose((2,1,0))
-        dset=f.create_dataset('Bo',(1,),dtype='f')
-        dset[0]=Bcentr
-        dset=f.create_dataset('Ro',(1,),dtype='f')
-        dset[0]=Rcentr
-        dset=f.create_dataset('Zo',(1,),dtype='f')
-        dset[0]=0 
-        dset=f.create_dataset('Eo',(1,),dtype='f')
-        dset[0]=0
-
 
 # In[ ]:
 
@@ -371,8 +329,52 @@ plt.legend()
 plt.xlim(0, 20*np.pi)
 
 
-# In[ ]:
+#%%
 
+create_input=1
 
+if create_input==1:
+    
+    NR=np.shape(raxis)[0]
+    NZ=np.shape(zaxis)[0]
+    NPHI=np.shape(phiaxis)[0]
+    
+    FLAG2D=np.ones(np.shape(mask))
+    FLAG2D[mask]=0
+    FLAG3D=np.ones(np.shape(PHI))
+    for j in range(0,NPHI):
+        FLAG3D[:,j,:]=FLAG2D
+        
+    filename='CTH_22021641_1.62_0.vmec.h5'
+
+    with h5py.File(filename, "w") as f:
+        dset=f.create_dataset('NR',(1,),dtype='i')
+        dset[0]=NR
+        dset=f.create_dataset('NZ',(1,),dtype='i')
+        dset[0]=NZ
+        dset=f.create_dataset('NPHI',(1,),dtype='i')
+        dset[0]=NPHI
+        dset=f.create_dataset('R',(NR,),dtype='f')
+        dset[:]=raxis
+        dset=f.create_dataset('Z',(NZ,),dtype='f')
+        dset[:]=zaxis
+        dset=f.create_dataset('PHI',(NPHI,),dtype='f')
+        dset[:]=phiaxis
+        dset=f.create_dataset('FLAG',(NZ,NPHI,NR),dtype='i')
+        dset[:,:]=np.transpose(FLAG3D[:,:,:])
+        dset=f.create_dataset('BR',(NZ,NPHI,NR),dtype='f')
+        dset[:,:]=B_R
+        dset=f.create_dataset('BZ',(NZ,NPHI,NR),dtype='f')
+        dset[:,:]=B_Z
+        dset=f.create_dataset('BPHI',(NZ,NPHI,NR),dtype='f')
+        dset[:,:]=B_PHI
+        dset=f.create_dataset('Bo',(1,),dtype='f')
+        dset[0]=B_PHI[64,0,64]
+        dset=f.create_dataset('Ro',(1,),dtype='f')
+        dset[0]=R_major
+        dset=f.create_dataset('Zo',(1,),dtype='f')
+        dset[0]=0 
+        dset=f.create_dataset('Eo',(1,),dtype='f')
+        dset[0]=0
 
 
