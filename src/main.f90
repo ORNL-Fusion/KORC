@@ -643,6 +643,29 @@ end if
 #ifdef PSPLINE
 
   if (params%orbit_model(1:2).eq.'GC'.and.params%field_eval.eq.'interp'.and. &
+       (.not.F%axisymmetric_fields).and.(.not.params%field_model.eq.'M3D_C1')) then
+
+     do it=params%ito,params%t_steps,params%t_skip
+        call adv_GCinterp_B_top(params,randoms,spp,P,F)
+
+        if (.not.params%LargeCollisions) then
+           params%time = params%init_time &
+                +REAL(it-1_ip+params%t_skip,rp)*params%dt
+           params%it = it-1_ip+params%t_skip
+        else
+           params%time = params%init_time &
+                +REAL(it-1_ip+params%t_skip,rp)/REAL(params%t_skip,rp)* &
+                params%snapshot_frequency
+           params%it = it-1_ip+params%t_skip
+        endif
+
+        call save_simulation_outputs(params,spp,F)
+        call save_restart_variables(params,spp,F)
+
+     end do
+  end if
+
+  if (params%orbit_model(1:2).eq.'GC'.and.params%field_eval.eq.'interp'.and. &
        F%axisymmetric_fields.and.(params%field_model(10:12).eq.'PSI'.OR. &
        params%field_model(12:14).eq.'PSI').and. &
        (.not.params%SC_E).and.(.not.F%Dim2x1t).and..not.params%field_model.eq.'M3D_C1') then

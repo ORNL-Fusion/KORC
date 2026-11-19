@@ -474,6 +474,8 @@ if orbit_model[0:2]=='FO':
     vpll=(vx*bX+vy*bY+vz*bZ)/bmag
     vperp=np.sqrt(vmag**2-vpll**2)
     
+    mu=(me*vperp*g)**2/(2*me*bmag)
+    
 elif orbit_model[0:2]=='GC':
     
     bX=bR*np.cos(PHI)-bPHI*np.sin(PHI)
@@ -1076,7 +1078,7 @@ plot_GPUscaling=0
 plot_LACbench=0
 plot_3Dloc=0
 plot_evo=0
-plot_orbit=0
+plot_orbit=1
 plot_histRZ_analytic=0
 plot_evoCon=0
 plotgrowth=0
@@ -1088,12 +1090,12 @@ plot_br=0
 plot_bz=0
 plot_bphi=0
 plot_psip=0
-plot_histRZ_ext=1
-plot_histKeta=1
+plot_histRZ_ext=0
+plot_histKeta=0
 plot_histK=0
 plot_histeta=0
 plot_evoCon_DiMES=0
-plot_evo1D=0
+plot_evo1D=1
 plot_fieldm=0
 plot_deconloc=0
 plot_deconloc1=0
@@ -2588,7 +2590,7 @@ if plot_histeta==1:
 if plot_evo1D==1:
     fig,ax=plt.subplots()
     
-    tmp=bR
+    tmp=mu
     
     ax.plot(time, tmp)
     

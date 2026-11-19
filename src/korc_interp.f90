@@ -5205,6 +5205,72 @@ subroutine calculate_GCfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z, &
 
 end subroutine calculate_GCfields_p
 
+subroutine calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z, &
+   E_R,E_PHI,E_Z, &
+   curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z,flag_cache,PSIp)
+   INTEGER, INTENT(IN)  :: pchunk
+   REAL(rp), DIMENSION(pchunk), INTENT(IN)      :: Y_R,Y_PHI,Y_Z
+   TYPE(FIELDS), INTENT(IN)                               :: F
+   REAL(rp), DIMENSION(pchunk),  INTENT(OUT)   :: B_R,B_PHI,B_Z
+   REAL(rp), DIMENSION(pchunk),  INTENT(OUT)   :: gradB_R,gradB_PHI,gradB_Z
+   REAL(rp), DIMENSION(pchunk),  INTENT(OUT)   :: curlb_R,curlb_PHI,curlb_Z
+   REAL(rp), DIMENSION(pchunk),  INTENT(OUT)   :: E_R,E_PHI,E_Z
+   REAL(rp)   :: Bmag
+   INTEGER                                                :: cc
+   REAL(rp), DIMENSION(pchunk),INTENT(OUT)  :: PSIp
+   REAL(rp), DIMENSION(6)  :: A
+   INTEGER(is),DIMENSION(pchunk),INTENT(INOUT)   :: flag_cache
+   REAL(rp) :: psip_conv
+
+   psip_conv=F%psip_conv
+
+   call check_if_in_fields_domain_p(pchunk,F,Y_R,Y_PHI,Y_Z,flag_cache)
+
+   !A(:,1) = PSIp
+   !A(:,2) = dPSIp/dR
+   !A(:,3) = dPSIp/dZ
+   !A(:,4) = d^2PSIp/dR^2
+   !A(:,5) = d^2PSIp/dZ^2
+   !A(:,6) = d^2PSIp/dRdZ
+
+   !$OMP SIMD
+   !    !$OMP& aligned(PSIp,A,B_R,Y_R,B_PHI,B_Z,Bmag,gradB_R,gradB_PHI,gradB_Z, &
+   !    !$OMP& curlb_R,curlb_PHI,curlb_Z,E_R,E_PHI,E_Z)
+   do cc=1_idef,pchunk
+         call EZspline_interp2_GCvarswE(bfield_2d%A, bfield_2d%A, Y_R(cc), Y_Z(cc), A, &
+         PSIp(cc), ezerr)
+      call EZspline_error(ezerr)
+
+      B_R(cc) = psip_conv*A(3)/Y_R(cc)
+      ! BR = (dA/dZ)/R
+      B_PHI(cc) = -F%Bo*F%Ro/Y_R(cc)
+      ! BPHI = Fo*Ro/R
+      B_Z(cc) = -psip_conv*A(2)/Y_R(cc)
+      ! BR = -(dA/dR)/R
+
+
+
+      Bmag=sqrt(B_R(cc)*B_R(cc)+B_PHI(cc)*B_PHI(cc)+B_Z(cc)*B_Z(cc))
+
+      gradB_R(cc)=(B_R(cc)*psip_conv*A(6)-B_Z(cc)*psip_conv*A(4)- &
+            Bmag*Bmag)/(Y_R(cc)*Bmag)
+      gradB_PHI(cc)=0._rp
+      gradB_Z(cc)=(B_R(cc)*psip_conv*A(5)-B_Z(cc)*psip_conv*A(6))/ &
+            (Y_R(cc)*Bmag)
+
+      curlb_R(cc)=B_PHI(cc)*gradB_Z(cc)/(Bmag*Bmag)
+      curlb_PHI(cc)=(Bmag/Y_R(cc)*(B_Z(cc)+psip_conv*A(4)+ &
+            psip_conv*A(5))-B_R(cc)*gradB_Z(cc)+B_Z(cc)*gradB_R(cc))/ &
+            (Bmag*Bmag)
+      curlb_Z(cc)=-B_PHI(cc)*gradB_R(cc)/(Bmag*Bmag)
+
+      E_R(cc) = 0._rp
+      E_PHI(cc) = F%Eo*F%Ro/Y_R(cc)
+      E_Z(cc) = 0._rp
+   end do
+
+end subroutine calculate_GCfields_p
+
 subroutine calculate_GCfields_2x1t_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z, &
    E_R,E_PHI,E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z, &
    flag_cache,PSIp,time)

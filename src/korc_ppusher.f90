@@ -7022,6 +7022,315 @@ end subroutine advance_FPeqn_vars
 
 end subroutine adv_GCinterp_psi_top
 
+  subroutine adv_GCinterp_B_top(params,random,spp,P,F)
+
+    TYPE(KORC_PARAMS), INTENT(INOUT)                           :: params
+    !! Core KORC simulation parameters.
+    CLASS(random_context), POINTER, INTENT(INOUT) :: random
+    TYPE(PROFILES), INTENT(IN)                                 :: P
+    TYPE(FIELDS), INTENT(INOUT)                                   :: F
+    TYPE(SPECIES), DIMENSION(:), ALLOCATABLE, INTENT(INOUT)    :: spp
+    !! An instance of the derived type SPECIES containing all the parameters
+    !! and simulation variables of the different species in the simulation.
+    REAL(rp), DIMENSION(params%pchunk)               :: Bmag
+    REAL(rp),DIMENSION(params%pchunk) :: Y_R,Y_PHI,Y_Z
+    REAL(rp),DIMENSION(params%pchunk) :: Y_R0,Y_PHI0,Y_Z0
+    REAL(rp),DIMENSION(params%pchunk) :: B_R,B_PHI,B_Z
+    REAL(rp),DIMENSION(params%pchunk) :: E_R,E_PHI,E_Z
+    REAL(rp),DIMENSION(params%pchunk) :: ne,Te,Zeff
+    REAL(rp),DIMENSION(params%pchunk) :: V_PLL,V_MU
+    REAL(rp),DIMENSION(params%pchunk) :: PSIp
+    REAL(rp),DIMENSION(params%pchunk) :: curlb_R,curlb_PHI,curlb_Z
+    REAL(rp),DIMENSION(params%pchunk) :: gradB_R,gradB_PHI,gradB_Z
+    INTEGER(is),DIMENSION(params%pchunk) :: flagCon,flagCol
+    REAL(rp) :: m_cache,q_cache,B0,EF0,R0,q0,lam,ar
+
+
+    INTEGER                                                    :: ii
+    !! Species iterator.
+    INTEGER                                                    :: pp
+    !! Particles iterator.
+    INTEGER                                                    :: cc,pchunk,achunk
+    !! Chunk iterator.
+    INTEGER(ip)                                                    :: tt
+    INTEGER(ip)                                                    :: ttt
+    !! time iterator.
+
+
+
+    do ii = 1_idef,params%num_species
+
+       pchunk=params%pchunk
+       q_cache=spp(ii)%q
+       m_cache=spp(ii)%m
+
+       if (.not.params%LargeCollisions) then
+
+          !$OMP PARALLEL DO default(none) &
+          !$OMP& FIRSTPRIVATE(q_cache,m_cache,pchunk) &
+          !$OMP& SHARED(params,ii,spp,P,F,random) &
+          !$OMP& PRIVATE(pp,tt,Bmag,cc,Y_R,Y_PHI,Y_Z,V_PLL,V_MU,B_R,B_PHI,B_Z, &
+          !$OMP& flagCon,flagCol,E_PHI,PSIp,curlb_R,curlb_PHI,curlb_Z, &
+          !$OMP& gradB_R,gradB_PHI,gradB_Z,ne,E_R,E_Z, &
+          !$OMP& Y_R0,Y_PHI0,Y_Z0)
+
+          do pp=1_idef,spp(ii)%ppp,pchunk
+
+             !          write(output_unit_write,'("pp: ",I16)') pp
+
+             !$OMP SIMD
+             do cc=1_idef,pchunk
+                Y_R(cc)=spp(ii)%vars%Y(pp-1+cc,1)
+                Y_PHI(cc)=spp(ii)%vars%Y(pp-1+cc,2)
+                Y_Z(cc)=spp(ii)%vars%Y(pp-1+cc,3)
+
+                Y_R0(cc)=spp(ii)%vars%Y0(pp-1+cc,1)
+                Y_PHI0(cc)=spp(ii)%vars%Y0(pp-1+cc,2)
+                Y_Z0(cc)=spp(ii)%vars%Y0(pp-1+cc,3)
+
+                V_PLL(cc)=spp(ii)%vars%V(pp-1+cc,1)
+                V_MU(cc)=spp(ii)%vars%V(pp-1+cc,2)
+
+                PSIp(cc)=spp(ii)%vars%PSI_P(pp-1+cc)
+
+                flagCon(cc)=spp(ii)%vars%flagCon(pp-1+cc)
+                flagCol(cc)=spp(ii)%vars%flagCol(pp-1+cc)
+             end do
+             !$OMP END SIMD
+
+             if (.not.params%FokPlan) then
+                do tt=1_ip,params%t_skip
+                   call advance_GCinterp_B_vars(pchunk,spp(ii),pp,tt, &
+                        params,random,Y_R,Y_PHI,Y_Z,V_PLL,V_MU,q_cache,m_cache, &
+                        flagCon,flagCol,F,P,B_R,B_PHI,B_Z,E_PHI,PSIp, &
+                        curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z,ne, &
+                        Y_R0,Y_PHI0,Y_Z0)
+
+                   if (params%collisions) then
+                      call include_CoulombCollisions_GC_p(tt,params,random, &
+                           Y_R,Y_PHI,Y_Z,V_PLL,V_MU,m_cache,flagCon,flagCol, &
+                           F,P,E_PHI,ne,PSIp)
+                   end if
+
+                end do !timestep iterator
+
+
+                !$OMP SIMD
+                do cc=1_idef,pchunk
+                   spp(ii)%vars%Y(pp-1+cc,1)=Y_R(cc)
+                   spp(ii)%vars%Y(pp-1+cc,2)=Y_PHI(cc)
+                   spp(ii)%vars%Y(pp-1+cc,3)=Y_Z(cc)
+                   spp(ii)%vars%V(pp-1+cc,1)=V_PLL(cc)
+                   spp(ii)%vars%V(pp-1+cc,2)=V_MU(cc)
+
+                   spp(ii)%vars%Y0(pp-1+cc,1)=Y_R0(cc)
+                   spp(ii)%vars%Y0(pp-1+cc,2)=Y_PHI0(cc)
+                   spp(ii)%vars%Y0(pp-1+cc,3)=Y_Z0(cc)
+
+                   spp(ii)%vars%flagCon(pp-1+cc)=flagCon(cc)
+                   spp(ii)%vars%flagCol(pp-1+cc)=flagCol(cc)
+
+                   spp(ii)%vars%B(pp-1+cc,1) = B_R(cc)
+                   spp(ii)%vars%B(pp-1+cc,2) = B_PHI(cc)
+                   spp(ii)%vars%B(pp-1+cc,3) = B_Z(cc)
+
+                   spp(ii)%vars%gradB(pp-1+cc,1) = gradB_R(cc)
+                   spp(ii)%vars%gradB(pp-1+cc,2) = gradB_PHI(cc)
+                   spp(ii)%vars%gradB(pp-1+cc,3) = gradB_Z(cc)
+
+                   spp(ii)%vars%curlb(pp-1+cc,1) = curlb_R(cc)
+                   spp(ii)%vars%curlb(pp-1+cc,2) = curlb_PHI(cc)
+                   spp(ii)%vars%curlb(pp-1+cc,3) = curlb_Z(cc)
+
+                   spp(ii)%vars%E(pp-1+cc,2) = E_PHI(cc)
+                   spp(ii)%vars%PSI_P(pp-1+cc) = PSIp(cc)
+
+                   spp(ii)%vars%ne(pp-1+cc) = ne(cc)
+                end do
+                !$OMP END SIMD
+
+                !write(6,*) 'Y',spp(ii)%vars%Y(1,1)*params%cpp%length,spp(ii)%vars%Y(1,2),spp(ii)%vars%Y(1,3)*params%cpp%length
+                !write(6,*) 'Y0',spp(ii)%vars%Y0(1,1)*params%cpp%length,spp(ii)%vars%Y0(1,2),spp(ii)%vars%Y0(1,3)*params%cpp%length
+
+
+             else if (params%FokPlan.and.params%collisions) then
+
+                call advance_FPinterp_vars(params,random,Y_R,Y_PHI, &
+                     Y_Z,V_PLL,V_MU,m_cache,flagCon,flagCol,F,P,E_PHI,ne,PSIp)
+
+                !$OMP SIMD
+                do cc=1_idef,pchunk
+                   spp(ii)%vars%V(pp-1+cc,1)=V_PLL(cc)
+                   spp(ii)%vars%V(pp-1+cc,2)=V_MU(cc)
+
+                   spp(ii)%vars%flagCol(pp-1+cc)=flagCol(cc)
+
+                   spp(ii)%vars%E(pp-1+cc,2) = E_PHI(cc)
+
+                   spp(ii)%vars%ne(pp-1+cc) = ne(cc)
+                end do
+                !$OMP END SIMD
+
+             else
+                do tt=1_ip,params%t_skip
+                   call calculate_GCfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z, &
+                        E_R,E_PHI,E_Z,curlb_R,curlb_PHI,curlb_Z, &
+                        gradB_R,gradB_PHI,gradB_Z,flagCon,PSIp)
+                end do
+
+                !$OMP SIMD
+                do cc=1_idef,pchunk
+                   spp(ii)%vars%B(pp-1+cc,1) = B_R(cc)
+                   spp(ii)%vars%B(pp-1+cc,2) = B_PHI(cc)
+                   spp(ii)%vars%B(pp-1+cc,3) = B_Z(cc)
+
+                   spp(ii)%vars%E(pp-1+cc,2) = E_PHI(cc)
+                   spp(ii)%vars%PSI_P(pp-1+cc) = PSIp(cc)
+                end do
+                !$OMP END SIMD
+
+             end if
+
+             !$OMP SIMD
+             do cc=1_idef,pchunk
+                B_R(cc)=spp(ii)%vars%B(pp-1+cc,1)
+                B_PHI(cc)=spp(ii)%vars%B(pp-1+cc,2)
+                B_Z(cc)=spp(ii)%vars%B(pp-1+cc,3)
+
+                Bmag(cc)=sqrt(B_R(cc)*B_R(cc)+B_PHI(cc)*B_PHI(cc)+ &
+                     B_Z(cc)*B_Z(cc))
+
+                spp(ii)%vars%g(pp-1+cc)=sqrt(1+V_PLL(cc)**2+ &
+                     2*V_MU(cc)*Bmag(cc))
+
+                spp(ii)%vars%eta(pp-1+cc) = atan2(sqrt(2*m_cache*Bmag(cc)* &
+                     spp(ii)%vars%V(pp-1+cc,2)),spp(ii)%vars%V(pp-1+cc,1))* &
+                     180.0_rp/C_PI
+             end do
+             !$OMP END SIMD
+
+          end do !particle chunk iterator
+       !$OMP END PARALLEL DO
+
+       else
+
+          do tt=1_ip,params%coll_per_dump
+             !$OMP PARALLEL DO default(none) &
+             !$OMP& FIRSTPRIVATE(q_cache,m_cache,pchunk,achunk) &
+             !$OMP& SHARED(params,ii,spp,P,F,random) &
+             !$OMP& PRIVATE(pp,tt,Bmag,cc,Y_R,Y_PHI,Y_Z,V_PLL,V_MU,B_R,B_PHI,B_Z, &
+             !$OMP& flagCon,flagCol,E_PHI,PSIp,curlb_R,curlb_PHI,curlb_Z, &
+             !$OMP& gradB_R,gradB_PHI,gradB_Z,ne,E_R,E_Z,Te, &
+             !$OMP& Y_R0,Y_PHI0,Y_Z0)
+
+             do pp=1_idef,spp(ii)%pRE,pchunk
+
+                if ((spp(ii)%pRE-pp).lt.pchunk) then
+                   achunk=spp(ii)%pRE-pp+1
+                else
+                   achunk=pchunk
+                end if
+
+                !$OMP SIMD
+                do cc=1_idef,achunk
+                   Y_R(cc)=spp(ii)%vars%Y(pp-1+cc,1)
+                   Y_PHI(cc)=spp(ii)%vars%Y(pp-1+cc,2)
+                   Y_Z(cc)=spp(ii)%vars%Y(pp-1+cc,3)
+
+                   Y_R0(cc)=spp(ii)%vars%Y0(pp-1+cc,1)
+                   Y_PHI0(cc)=spp(ii)%vars%Y0(pp-1+cc,2)
+                   Y_Z0(cc)=spp(ii)%vars%Y0(pp-1+cc,3)
+
+                   V_PLL(cc)=spp(ii)%vars%V(pp-1+cc,1)
+                   V_MU(cc)=spp(ii)%vars%V(pp-1+cc,2)
+
+                   PSIp(cc)=spp(ii)%vars%PSI_P(pp-1+cc)
+
+                   flagCon(cc)=spp(ii)%vars%flagCon(pp-1+cc)
+                   flagCol(cc)=spp(ii)%vars%flagCol(pp-1+cc)
+                end do
+                !$OMP END SIMD
+
+                !write(6,*) ''
+                !write(6,*) 'pp',pp
+
+                do ttt=1_ip,params%orbits_per_coll
+                   call advance_GCinterp_psi_vars(achunk,spp(ii),pp,tt, &
+                        params,random,Y_R,Y_PHI,Y_Z,V_PLL,V_MU,q_cache,m_cache, &
+                        flagCon,flagCol, &
+                        F,P,B_R,B_PHI,B_Z,E_PHI,PSIp,curlb_R,curlb_PHI, &
+                        curlb_Z,gradB_R,gradB_PHI,gradB_Z,ne, &
+                        Y_R0,Y_PHI0,Y_Z0)
+                end do
+
+                call include_CoulombCollisionsLA_GC_p(spp(ii),achunk, &
+                     tt,params,random,Y_R,Y_PHI,Y_Z,V_PLL,V_MU,m_cache, &
+                     flagCon,flagCol,F,P,E_PHI,ne,Te,PSIp)
+
+                !$OMP SIMD
+                do cc=1_idef,achunk
+                   spp(ii)%vars%Y(pp-1+cc,1)=Y_R(cc)
+                   spp(ii)%vars%Y(pp-1+cc,2)=Y_PHI(cc)
+                   spp(ii)%vars%Y(pp-1+cc,3)=Y_Z(cc)
+                   spp(ii)%vars%V(pp-1+cc,1)=V_PLL(cc)
+                   spp(ii)%vars%V(pp-1+cc,2)=V_MU(cc)
+
+                   spp(ii)%vars%Y0(pp-1+cc,1)=Y_R0(cc)
+                   spp(ii)%vars%Y0(pp-1+cc,2)=Y_PHI0(cc)
+                   spp(ii)%vars%Y0(pp-1+cc,3)=Y_Z0(cc)
+
+                   spp(ii)%vars%flagCon(pp-1+cc)=flagCon(cc)
+                   spp(ii)%vars%flagCol(pp-1+cc)=flagCol(cc)
+
+                   spp(ii)%vars%B(pp-1+cc,1) = B_R(cc)
+                   spp(ii)%vars%B(pp-1+cc,2) = B_PHI(cc)
+                   spp(ii)%vars%B(pp-1+cc,3) = B_Z(cc)
+
+                   spp(ii)%vars%gradB(pp-1+cc,1) = gradB_R(cc)
+                   spp(ii)%vars%gradB(pp-1+cc,2) = gradB_PHI(cc)
+                   spp(ii)%vars%gradB(pp-1+cc,3) = gradB_Z(cc)
+
+                   spp(ii)%vars%curlb(pp-1+cc,1) = curlb_R(cc)
+                   spp(ii)%vars%curlb(pp-1+cc,2) = curlb_PHI(cc)
+                   spp(ii)%vars%curlb(pp-1+cc,3) = curlb_Z(cc)
+
+                   spp(ii)%vars%E(pp-1+cc,2) = E_PHI(cc)
+                   spp(ii)%vars%PSI_P(pp-1+cc) = PSIp(cc)
+
+                   spp(ii)%vars%ne(pp-1+cc) = ne(cc)
+                   spp(ii)%vars%Te(pp-1+cc) = Te(cc)
+                end do
+                !$OMP END SIMD
+
+                !$OMP SIMD
+                do cc=1_idef,achunk
+                   B_R(cc)=spp(ii)%vars%B(pp-1+cc,1)
+                   B_PHI(cc)=spp(ii)%vars%B(pp-1+cc,2)
+                   B_Z(cc)=spp(ii)%vars%B(pp-1+cc,3)
+
+                   Bmag(cc)=sqrt(B_R(cc)*B_R(cc)+B_PHI(cc)*B_PHI(cc)+ &
+                        B_Z(cc)*B_Z(cc))
+
+                   spp(ii)%vars%g(pp-1+cc)=sqrt(1+V_PLL(cc)**2+ &
+                        2*V_MU(cc)*Bmag(cc))
+
+                   spp(ii)%vars%eta(pp-1+cc) = atan2(sqrt(2*m_cache*Bmag(cc)* &
+                        spp(ii)%vars%V(pp-1+cc,2)),spp(ii)%vars%V(pp-1+cc,1))* &
+                        180.0_rp/C_PI
+                end do
+                !$OMP END SIMD
+
+             end do !particle chunk iterator
+             !$OMP END PARALLEL DO
+
+          end do
+
+       end if
+
+    end do !species iterator
+
+end subroutine adv_GCinterp_B_top
+
 #endif PSPLINE
 
 #ifdef FIO
@@ -8490,6 +8799,260 @@ subroutine advance_GCinterp_psi_vars(pchunk,spp,pp,tt,params,random,Y_R,Y_PHI,Y_
     !$OMP END SIMD
 #endif DBG_CHECK
 end subroutine advance_GCinterp_psi_vars
+
+subroutine advance_GCinterp_B_vars(pchunk,spp,pp,tt,params,random,Y_R,Y_PHI,Y_Z, &
+     V_PLL,V_MU,q_cache,m_cache,flagCon,flagCol,F,P,B_R,B_PHI,B_Z,E_PHI,PSIp, &
+     curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z,ne, &
+     Y_R0,Y_PHI0,Y_Z0)
+    !! @note Subroutine to advance GC variables \(({\bf X},p_\parallel)\)
+    !! @endnote
+    !! Comment this section further with evolution equations, numerical
+    !! methods, and descriptions of both.
+    INTEGER,intent(in)                                      :: pchunk
+    TYPE(KORC_PARAMS), INTENT(INOUT)                              :: params
+    CLASS(random_context), POINTER, INTENT(INOUT) :: random
+    !! Core KORC simulation parameters.
+    TYPE(SPECIES), INTENT(INOUT)    :: spp
+    TYPE(PROFILES), INTENT(IN)                                 :: P
+    TYPE(FIELDS), INTENT(IN)                                   :: F
+    REAL(rp)                                      :: dt
+    !! Time step used in the leapfrog step (\(\Delta t\)).
+
+    INTEGER                                                    :: cc,ii
+    !! Chunk iterator.
+    INTEGER(ip),intent(in)                                      :: tt
+    !! time iterator.
+    INTEGER,intent(in)                                  :: pp
+
+
+    REAL(rp),DIMENSION(pchunk)               :: Bmag
+    REAL(rp)              :: a1 = 1./5._rp
+    REAL(rp) :: a21 = 3./40._rp,a22=9./40._rp
+    REAL(rp) :: a31 = 3./10._rp,a32=-9./10._rp,a33=6./5._rp
+    REAL(rp) :: a41 = -11./54._rp,a42=5./2._rp,a43=-70./27._rp,a44=35./27._rp
+    REAL(rp) :: a51 = 1631./55296._rp,a52=175./512._rp,a53=575./13824._rp,a54=44275./110592._rp,a55=253./4096._rp
+    REAL(rp) :: b1=37./378._rp,b2=0._rp,b3=250./621._rp,b4=125./594._rp,b5=0._rp,b6=512./1771._rp
+
+    REAL(rp),DIMENSION(pchunk) :: k1_R,k1_PHI,k1_Z,k1_PLL,k1_MU
+    REAL(rp),DIMENSION(pchunk) :: k2_R,k2_PHI,k2_Z,k2_PLL,k2_MU
+    REAL(rp),DIMENSION(pchunk) :: k3_R,k3_PHI,k3_Z,k3_PLL,k3_MU
+    REAL(rp),DIMENSION(pchunk) :: k4_R,k4_PHI,k4_Z,k4_PLL,k4_MU
+    REAL(rp),DIMENSION(pchunk) :: k5_R,k5_PHI,k5_Z,k5_PLL,k5_MU
+    REAL(rp),DIMENSION(pchunk) :: k6_R,k6_PHI,k6_Z,k6_PLL,k6_MU
+    REAL(rp),DIMENSION(pchunk) :: Y0_R,Y0_PHI,Y0_Z
+    REAL(rp),DIMENSION(pchunk),INTENT(INOUT) :: Y_R,Y_PHI,Y_Z
+    REAL(rp),DIMENSION(pchunk),INTENT(INOUT) :: Y_R0,Y_PHI0,Y_Z0
+    REAL(rp),DIMENSION(pchunk),INTENT(OUT) :: B_R,B_PHI,B_Z
+    REAL(rp),DIMENSION(pchunk) :: E_R,E_Z
+    REAL(rp),DIMENSION(pchunk),INTENT(OUT) :: E_PHI
+    REAL(rp),DIMENSION(pchunk),INTENT(OUT) :: PSIp
+    REAL(rp),DIMENSION(pchunk),INTENT(OUT) :: ne
+    REAL(rp),DIMENSION(pchunk),INTENT(OUT) :: curlb_R,curlb_PHI,curlb_Z
+    REAL(rp),DIMENSION(pchunk),INTENT(OUT) :: gradB_R,gradB_PHI,gradB_Z
+    REAL(rp),DIMENSION(pchunk),INTENT(INOUT) :: V_PLL,V_MU
+    REAL(rp),DIMENSION(pchunk) :: RHS_R,RHS_PHI,RHS_Z,RHS_PLL,RHS_MU
+    REAL(rp),DIMENSION(pchunk) :: V0_PLL,V0_MU
+    REAL(rp),DIMENSION(pchunk) :: Te,Zeff
+
+    INTEGER(is),DIMENSION(pchunk),intent(INOUT) :: flagCon,flagCol
+    INTEGER(is),DIMENSION(pchunk) :: flagCon0
+    REAL(rp),intent(IN)  :: q_cache,m_cache
+    LOGICAL :: accepted
+    REAL(rp) :: Rmin,Rmax,Zmin,Zmax,Rtrial,Ztrial,rm_trial,pmag0,Bmag0,maxRnRE
+    REAL(rp),dimension(spp%BMC_Nra) :: RnRE
+
+    dt=params%dt
+
+    !$OMP SIMD
+    do cc=1_idef,pchunk
+       Y0_R(cc)=Y_R(cc)
+       Y0_PHI(cc)=Y_PHI(cc)
+       Y0_Z(cc)=Y_Z(cc)
+       V0_PLL(cc)=V_PLL(cc)
+       V0_MU(cc)=V_MU(cc)
+
+       flagCon0(cc)=flagCon(cc)
+
+    end do
+    !$OMP END SIMD
+
+    call calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z,E_R,E_PHI, &
+         E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z, &
+         flagCon,PSIp)
+
+    call GCEoM1_p(pchunk,tt,P,F,params,RHS_R,RHS_PHI,RHS_Z,RHS_PLL,RHS_MU,B_R,B_PHI, &
+         B_Z,E_R,E_PHI,E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R, &
+         gradB_PHI,gradB_Z,V_PLL,V_MU,Y_R,Y_PHI,Y_Z,q_cache,m_cache,PSIp,ne,flagCon)
+
+    !$OMP SIMD
+    do cc=1_idef,pchunk
+       k1_R(cc)=dt*RHS_R(cc)
+       k1_PHI(cc)=dt*RHS_PHI(cc)
+       k1_Z(cc)=dt*RHS_Z(cc)
+       k1_PLL(cc)=dt*RHS_PLL(cc)
+       k1_MU(cc)=dt*RHS_MU(cc)
+
+       Y_R(cc)=Y0_R(cc)+a1*k1_R(cc)
+       Y_PHI(cc)=Y0_PHI(cc)+a1*k1_PHI(cc)
+       Y_Z(cc)=Y0_Z(cc)+a1*k1_Z(cc)
+       V_PLL(cc)=V0_PLL(cc)   +a1*k1_PLL(cc)
+       V_MU(cc)=V0_MU(cc)   +a1*k1_MU(cc)
+
+    end do
+    !$OMP END SIMD
+
+    call calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z,E_R,E_PHI, &
+         E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z, &
+         flagCon,PSIp)
+
+    call GCEoM1_p(pchunk,tt,P,F,params,RHS_R,RHS_PHI,RHS_Z,RHS_PLL,RHS_MU,B_R,B_PHI, &
+         B_Z,E_R,E_PHI,E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R, &
+         gradB_PHI,gradB_Z,V_PLL,V_MU,Y_R,Y_PHI,Y_Z,q_cache,m_cache,PSIp,ne,flagCon)
+
+    !$OMP SIMD
+    do cc=1_idef,pchunk
+       k2_R(cc)=dt*RHS_R(cc)
+       k2_PHI(cc)=dt*RHS_PHI (cc)
+       k2_Z(cc)=dt*RHS_Z(cc)
+       k2_PLL(cc)=dt*RHS_PLL(cc)
+       k2_MU(cc)=dt*RHS_MU(cc)
+
+       Y_R(cc)=Y0_R(cc)+a21*k1_R(cc)+a22*k2_R(cc)
+       Y_PHI(cc)=Y0_PHI(cc)+a21*k1_PHI(cc)+a22*k2_PHI(cc)
+       Y_Z(cc)=Y0_Z(cc)+a21*k1_Z(cc)+a22*k2_Z(cc)
+       V_PLL(cc)=V0_PLL(cc)   +a21*k1_PLL(cc)+a22*k2_PLL(cc)
+       V_MU(cc)=V0_MU(cc)   +a21*k1_MU(cc)+a22*k2_MU(cc)
+    end do
+    !$OMP END SIMD
+
+    call calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z,E_R,E_PHI, &
+         E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z, &
+         flagCon,PSIp)
+
+    call GCEoM1_p(pchunk,tt,P,F,params,RHS_R,RHS_PHI,RHS_Z,RHS_PLL,RHS_MU,B_R,B_PHI, &
+         B_Z,E_R,E_PHI,E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R, &
+         gradB_PHI,gradB_Z,V_PLL,V_MU,Y_R,Y_PHI,Y_Z,q_cache,m_cache,PSIp,ne,flagCon)
+
+    !$OMP SIMD
+    do cc=1_idef,pchunk
+       k3_R(cc)=dt*RHS_R(cc)
+       k3_PHI(cc)=dt*RHS_PHI(cc)
+       k3_Z(cc)=dt*RHS_Z(cc)
+       k3_PLL(cc)=dt*RHS_PLL(cc)
+       k3_MU(cc)=dt*RHS_MU(cc)
+
+       Y_R(cc)=Y0_R(cc)+a31*k1_R(cc)+a32*k2_R(cc)+a33*k3_R(cc)
+       Y_PHI(cc)=Y0_PHI(cc)+a31*k1_PHI(cc)+a32*k2_PHI(cc)+ &
+            a33*k3_PHI(cc)
+       Y_Z(cc)=Y0_Z(cc)+a31*k1_Z(cc)+a32*k2_Z(cc)+a33*k3_Z(cc)
+
+       V_PLL(cc)=V0_PLL(cc)   +a31*k1_PLL(cc)+a32*k2_PLL(cc)+a33*k3_PLL(cc)
+       V_MU(cc)=V0_MU(cc)   +a31*k1_MU(cc)+a32*k2_MU(cc)+a33*k3_MU(cc)
+    end do
+    !$OMP END SIMD
+
+    call calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z,E_R,E_PHI, &
+         E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z, &
+         flagCon,PSIp)
+
+    call GCEoM1_p(pchunk,tt,P,F,params,RHS_R,RHS_PHI,RHS_Z,RHS_PLL,RHS_MU,B_R,B_PHI, &
+         B_Z,E_R,E_PHI,E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R, &
+         gradB_PHI,gradB_Z,V_PLL,V_MU,Y_R,Y_PHI,Y_Z,q_cache,m_cache,PSIp,ne,flagCon)
+
+    !$OMP SIMD
+    do cc=1_idef,pchunk
+       k4_R(cc)=dt*RHS_R(cc)
+       k4_PHI(cc)=dt*RHS_PHI(cc)
+       k4_Z(cc)=dt*RHS_Z(cc)
+       k4_PLL(cc)=dt*RHS_PLL(cc)
+       k4_MU(cc)=dt*RHS_MU(cc)
+
+       Y_R(cc)=Y0_R(cc)+a41*k1_R(cc)+a42*k2_R(cc)+a43*k3_R(cc)+ &
+            a44*k4_R(cc)
+       Y_PHI(cc)=Y0_PHI(cc)+a41*k1_PHI(cc)+a42*k2_PHI(cc)+ &
+            a43*k3_PHI(cc)+a44*k4_PHI(cc)
+       Y_Z(cc)=Y0_Z(cc)+a41*k1_Z(cc)+a42*k2_Z(cc)+a43*k3_Z(cc)+ &
+            a44*k4_Z(cc)
+       V_PLL(cc)=V0_PLL(cc)   +a41*k1_PLL(cc)+a42*k2_PLL(cc)+ &
+            a43*k3_PLL(cc)+a44*k4_PLL(cc)
+       V_MU(cc)=V0_MU(cc)   +a41*k1_MU(cc)+a42*k2_MU(cc)+ &
+            a43*k3_MU(cc)+a44*k4_MU(cc)
+    end do
+    !$OMP END SIMD
+
+    call calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z,E_R,E_PHI, &
+         E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z, &
+         flagCon,PSIp)
+
+    call GCEoM1_p(pchunk,tt,P,F,params,RHS_R,RHS_PHI,RHS_Z,RHS_PLL,RHS_MU,B_R,B_PHI, &
+         B_Z,E_R,E_PHI,E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R, &
+         gradB_PHI,gradB_Z,V_PLL,V_MU,Y_R,Y_PHI,Y_Z,q_cache,m_cache,PSIp,ne,flagCon)
+
+    !$OMP SIMD
+    do cc=1_idef,pchunk
+       k5_R(cc)=dt*RHS_R(cc)
+       k5_PHI(cc)=dt*RHS_PHI(cc)
+       k5_Z(cc)=dt*RHS_Z(cc)
+       k5_PLL(cc)=dt*RHS_PLL(cc)
+       k5_MU(cc)=dt*RHS_MU(cc)
+
+       Y_R(cc)=Y0_R(cc)+a51*k1_R(cc)+a52*k2_R(cc)+a53*k3_R(cc)+ &
+            a54*k4_R(cc)+a55*k5_R(cc)
+       Y_PHI(cc)=Y0_PHI(cc)+a51*k1_PHI(cc)+a52*k2_PHI(cc)+ &
+            a53*k3_PHI(cc)+a54*k4_PHI(cc)+a55*k5_PHI(cc)
+       Y_Z(cc)=Y0_Z(cc)+a51*k1_Z(cc)+a52*k2_Z(cc)+a53*k3_Z(cc)+ &
+            a54*k4_Z(cc)+a55*k5_Z(cc)
+       V_PLL(cc)=V0_PLL(cc)   +a51*k1_PLL(cc)+a52*k2_PLL(cc)+ &
+            a53*k3_PLL(cc)+a54*k4_PLL(cc)+a55*k5_PLL(cc)
+       V_MU(cc)=V0_MU(cc)   +a51*k1_MU(cc)+a52*k2_MU(cc)+ &
+            a53*k3_MU(cc)+a54*k4_MU(cc)+a55*k5_MU(cc)
+    end do
+    !$OMP END SIMD
+
+    call calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z,E_R,E_PHI, &
+         E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z, &
+         flagCon,PSIp)
+
+    call GCEoM1_p(pchunk,tt,P,F,params,RHS_R,RHS_PHI,RHS_Z,RHS_PLL,RHS_MU,B_R,B_PHI, &
+         B_Z,E_R,E_PHI,E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R, &
+         gradB_PHI,gradB_Z,V_PLL,V_MU,Y_R,Y_PHI,Y_Z,q_cache,m_cache,PSIp,ne,flagCon)
+
+    !$OMP SIMD
+    do cc=1_idef,pchunk
+      k6_R(cc)=dt*RHS_R(cc)
+      k6_PHI(cc)=dt*RHS_PHI(cc)
+      k6_Z(cc)=dt*RHS_Z(cc)
+      k6_PLL(cc)=dt*RHS_PLL(cc)
+      k6_MU(cc)=dt*RHS_MU(cc)
+
+      Y_R(cc)=Y0_R(cc)+(b1*k1_R(cc)+b2*k2_R(cc)+ &
+           b3*k3_R(cc)+b4*k4_R(cc)+b5*k5_R(cc)+b6*k6_R(cc))* &
+           REAL(flagCol(cc))*REAL(flagCon0(cc))
+      Y_PHI(cc)=Y0_PHI(cc)+(b1*k1_PHI(cc)+b2*k2_PHI(cc)+ &
+           b3*k3_PHI(cc)+b4*k4_PHI(cc)+b5*k5_PHI(cc)+b6*k6_PHI(cc))* &
+           REAL(flagCol(cc))*REAL(flagCon0(cc))
+      Y_Z(cc)=Y0_Z(cc)+(b1*k1_Z(cc)+b2*k2_Z(cc)+ &
+           b3*k3_Z(cc)+b4*k4_Z(cc)+b5*k5_Z(cc)+b6*k6_Z(cc))* &
+           REAL(flagCol(cc))*REAL(flagCon0(cc))
+      V_PLL(cc)=V0_PLL(cc)+(b1*k1_PLL(cc)+b2*k2_PLL(cc)+ &
+           b3*k3_PLL(cc)+b4*k4_PLL(cc)+b5*k5_PLL(cc)+b6*k6_PLL(cc))* &
+           REAL(flagCol(cc))*REAL(flagCon0(cc))
+      V_MU(cc)=V0_MU(cc)+(b1*k1_MU(cc)+b2*k2_MU(cc)+ &
+           b3*k3_MU(cc)+b4*k4_MU(cc)+b5*k5_MU(cc)+b6*k6_MU(cc))* &
+           REAL(flagCol(cc))*REAL(flagCon0(cc))
+
+
+      Y_R0(cc)=Y_R0(cc)+(Y0_R(cc)-Y_R0(cc))*REAL(flagCon0(cc))
+      Y_PHI0(cc)=Y_PHI0(cc)+(Y0_PHI(cc)-Y_PHI0(cc))*REAL(flagCon0(cc))
+      Y_Z0(cc)=Y_Z0(cc)+(Y0_Z(cc)-Y_Z0(cc))*REAL(flagCon0(cc))
+    end do
+    !$OMP END SIMD
+
+    call calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z,E_R,E_PHI, &
+         E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z, &
+         flagCon,PSIp)
+
+end subroutine advance_GCinterp_B_vars
 
 #endif PSPLINE
 
