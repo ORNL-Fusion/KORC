@@ -1,5 +1,10 @@
 name: agate-regression
-on: [ push, workflow_dispatch ]
+on:
+  push:
+  schedule:
+    # Runs every Sunday at 05:00 UTC (Saturday at 11:00 PM CST / Midnight EST)
+    - cron: '0 5 * * 0'
+  workflow_dispatch:
 
 env:
   NODE_OPTIONS: "--disable-warning=DEP0040"
