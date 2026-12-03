@@ -38,13 +38,13 @@ dir_num=1
 #run_directory=['../LOCAL/TEST8/OUT']
 #run_directory=['GCeqn_GPU_TEST20b3']
 #run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TEST20b3']
-#run_directory=['../test/fio_m3dc1/tmp']
 #run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TEST21']
 #run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TEST20b_rr']
 #run_directory=['/pscratch/sd/m/mbeidler/KORC_GPU_RUNS/DIIID_177031_GPU_TEST21a']
 #run_directory=['/home/21b/KORC/test/elong_trans/rank_1']
-run_directory=['/home/21b/KORC/test/TGLF_DRR/tmp']
+#run_directory=['/home/21b/KORC/test/TGLF_DRR/tmp']
 #run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TGLF_DRR/TEST1']
+run_directory=['/home/21b/KORC/test/cth/rank_1']
 
 for kk in range(0,dir_num):
 
@@ -64,6 +64,7 @@ for kk in range(0,dir_num):
         Bnorm=f['scales']['B'][0]
         tnorm=f['scales']['t'][0]
         Lnorm=f['scales']['l'][0]
+        Axisymmetric=f['fields']['Axisymmetric'][0]
         if field_model != 'M3D_C1':
             B0=f['fields']['Bo'][0]
             E0=f['fields']['Eo'][0]
@@ -82,7 +83,8 @@ for kk in range(0,dir_num):
                 #BPHI1_Rem=f['fields']['BPHI1_Re'][:]
                 
     if field_model == 'M3D_C1':
-        filename=r"../"+run_directory[kk]+"/../m3dc1_outputs/C1.h5"
+        #filename=r"../"+run_directory[kk]+"/../m3dc1_outputs/C1.h5"
+        filename=run_directory[kk]+"/../C1.h5"
         with h5py.File(filename,'r') as f:
             Z0=f['scalars']['zmag'][0]
             R0=f['scalars']['xmag'][0]
@@ -205,7 +207,7 @@ for kk in range(0,dir_num):
                 if 'flagRE' in outputs_list:
                     flagREtmp[ii,jj*ppp:(jj+1)*ppp]=f[str(t_steps[ii])]['spp_1']['flagRE'][:]
         
-                if orbit_model=='FO':
+                if orbit_model[0:2]=='FO':
                     zztmp[ii,jj*ppp:(jj+1)*ppp]=f[str(t_steps[ii])]['spp_1']['X'][2][:]
                     bXtmp[ii,jj*ppp:(jj+1)*ppp]=f[str(t_steps[ii])]['spp_1']['B'][0][:]
                     bYtmp[ii,jj*ppp:(jj+1)*ppp]=f[str(t_steps[ii])]['spp_1']['B'][1][:]
@@ -249,7 +251,7 @@ for kk in range(0,dir_num):
             curlbZ=curlbZtmp
         if 'flagRE' in outputs_list:
             flagRE=flagREtmp
-        if orbit_model=='FO':
+        if orbit_model[0:2]=='FO':
             bX=bXtmp
             bY=bYtmp
             vx=vxtmp
@@ -295,7 +297,7 @@ for kk in range(0,dir_num):
             if 'flagRE' in outputs_list:
                 flagRE=np.concatenate((flagRE,flagREtmp),axis=0)
                 
-            if orbit_model=='FO':
+            if orbit_model[0:2]=='FO':
                 bX=np.concatenate((bX,bXtmp),axis=0)
                 bY=np.concatenate((bY,bYtmp),axis=0)
                 vx=np.concatenate((vx,vxtmp),axis=0)
@@ -328,7 +330,7 @@ for kk in range(0,dir_num):
             flagCon=np.concatenate((flagCon[:min_steps, :],flagContmp[:min_steps, :]),axis=1)
             flagCol=np.concatenate((flagCol[:min_steps, :],flagColtmp[:min_steps, :]),axis=1)
             
-            if orbit_model=='FO':
+            if orbit_model[0:2]=='FO':
                 bX=np.concatenate((bX[:min_steps, :],bXtmp[:min_steps, :]),axis=1)
                 bY=np.concatenate((bY[:min_steps, :],bYtmp[:min_steps, :]),axis=1)
                 vx=np.concatenate((vx[:min_steps, :],vxtmp[:min_steps, :]),axis=1)
@@ -343,16 +345,12 @@ for kk in range(0,dir_num):
 
 #%% open KORC field file
 
-useextfield=0
+useextfield=1
 
 if useextfield==1:
 
     #filename=r"/home/21b/KORC_RUNS/LOCAL/TEST2/AORSA_D3D_171089_200MHz_EFITgrid.h5"
-    
-    if on_nersc==0:
-        filename=r"../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
-    else:
-        filename=r"../../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
+    filename=r"/home/21b/KORC/test/cth/CTH_22021641_1.62_0.vmec.h5"
     
     with h5py.File(filename,'r') as f:
         NR=int(f['NR'][0])           
@@ -368,10 +366,20 @@ if useextfield==1:
         Rg=np.array(Rg)
         Zg=np.array(Zg)
         
-        PSIp=f['PSIp'][:]
+        if (Axisymmetric):
+            PSIp=f['PSIp'][:]
+            PSIp=np.array(PSIp)
+        else:
+            PHIg=f['PHI'][:]
+            PHIg=np.array(PHIg)
+            BRg=f['BR'][:]
+            BRg=np.array(BRg)
+            BPHIg=f['BPHI'][:]
+            BPHIg=np.array(BPHIg)
+            BZg=f['BZ'][:]
+            BZg=np.array(BZg)
+            
         FLAG=f['FLAG'][:]
-        
-        PSIp=np.array(PSIp)
         FLAG=np.array(FLAG)
     
     
@@ -379,23 +387,24 @@ if useextfield==1:
     
     timeind=39
     
-    interp_psip = RegularGridInterpolator((Rg,Zg), np.transpose(PSIp),method='cubic')
-    
-    dpsipdz,dpsipdr=np.gradient(PSIp,Zg,Rg)
-    
-    BR_g=-dpsipdz*np.divide(1,RRg)
-    BZ_g=dpsipdr*np.divide(1,RRg)
-    BPHI_g=-B0*R0/RRg#np.divide(1,RRg)
-    
-    interp_br = RegularGridInterpolator((Rg,Zg), np.transpose(BR_g[:,:]),method='cubic')
-    interp_bz = RegularGridInterpolator((Rg,Zg), np.transpose(BZ_g[:,:]),method='cubic')
-    
-    Rq=1.7
-    Zq=0.
-    
-    psip_q=interp_psip([Rq,Zq])
-    br_q=interp_br([Rq,Zq])
-    bz_q=interp_bz([Rq,Zq])
+    if (Axisymmetric):
+        interp_psip = RegularGridInterpolator((Rg,Zg), np.transpose(PSIp),method='cubic')
+        
+        dpsipdz,dpsipdr=np.gradient(PSIp,Zg,Rg)
+        
+        BR_g=-dpsipdz*np.divide(1,RRg)
+        BZ_g=dpsipdr*np.divide(1,RRg)
+        BPHI_g=-B0*R0/RRg#np.divide(1,RRg)
+        
+        interp_br = RegularGridInterpolator((Rg,Zg), np.transpose(BR_g[:,:]),method='cubic')
+        interp_bz = RegularGridInterpolator((Rg,Zg), np.transpose(BZ_g[:,:]),method='cubic')
+        
+        Rq=1.7
+        Zq=0.
+        
+        psip_q=interp_psip([Rq,Zq])
+        br_q=interp_br([Rq,Zq])
+        bz_q=interp_bz([Rq,Zq])
     
 #%% analytic fields
 
@@ -452,7 +461,7 @@ if usekindist==1:
 
 #%% Analysis
 
-if orbit_model=='FO':
+if orbit_model[0:2]=='FO':
     R=np.sqrt(xx**2+yy**2)
     PHI=np.arctan2(yy,xx)
     
@@ -464,6 +473,8 @@ if orbit_model=='FO':
     bmag=np.sqrt(bX**2+bY**2+bZ**2)
     vpll=(vx*bX+vy*bY+vz*bZ)/bmag
     vperp=np.sqrt(vmag**2-vpll**2)
+    
+    mu=(me*vperp*g)**2/(2*me*bmag)
     
 elif orbit_model[0:2]=='GC':
     
@@ -477,7 +488,10 @@ elif orbit_model[0:2]=='GC':
     vperp=vmag*np.sin(np.radians(eta))
     vpll=vmag*np.cos(np.radians(eta))
 
-rm=np.sqrt((R-R0)**2+((zz-Z0)/kappa)**2)
+if (field_eval=='eqn'):
+    rm=np.sqrt((R-R0)**2+((zz-Z0)/kappa)**2)
+else:
+    rm=np.sqrt((R-R0)**2+(zz-Z0)**2)
 
 flagDecon=np.zeros(np.shape(flagCon))
 flagDecon[(flagCon<1) & (flagRE>0)]=1
@@ -1064,7 +1078,7 @@ plot_GPUscaling=0
 plot_LACbench=0
 plot_3Dloc=0
 plot_evo=0
-plot_orbit=1
+plot_orbit=0
 plot_histRZ_analytic=0
 plot_evoCon=0
 plotgrowth=0
@@ -1081,7 +1095,7 @@ plot_histKeta=0
 plot_histK=0
 plot_histeta=0
 plot_evoCon_DiMES=0
-plot_evo1D=0
+plot_evo1D=1
 plot_fieldm=0
 plot_deconloc=0
 plot_deconloc1=0
@@ -1099,7 +1113,7 @@ plot_histtmp = 0
 plot_evoI = 0
 plot_evoRE = 0
 
-timeind_p=9
+timeind_p=0
 timeind_g=0
 
 #tloss=time[12]
@@ -1958,7 +1972,7 @@ if plot_orbit==1:
     
     singleorbit=1
     if singleorbit==1:
-        pind=10000
+        pind=0
         
         tmp_R=R[:,pind].copy()
         tmp_PHI=PHI[:,pind].copy()
@@ -2380,7 +2394,7 @@ if plot_histKeta==1:
     #plt.gca().set_aspect('equal')
     ax.set_xscale('log')
     
-    plt.savefig("Ketahist_DIIID_"+run_directory[0]+".png", format="png", bbox_inches="tight")
+    plt.savefig("Ketahist.png", format="png", bbox_inches="tight")
     plt.show()
     
 if plot_histK==1:
@@ -2576,7 +2590,8 @@ if plot_histeta==1:
 if plot_evo1D==1:
     fig,ax=plt.subplots()
     
-    tmp=bR
+    tmp=(mu-mu[0])/mu[0]
+    #tmp=R
     
     ax.plot(time, tmp)
     
@@ -2682,9 +2697,11 @@ if plot_histRZ_ext==1:
 
     
     #ct=ax.pcolormesh(rrbin, zzbin, H)
-    ax.contour(Rg,Zg,-PSIp,25,colors='black',linewidths=0.5)
-    ax.contour(Rg,Zg,FLAG,[.5],colors='black')
-
+    if (Axisymmetric):
+        ax.contour(Rg,Zg,-PSIp,25,colors='black',linewidths=0.5)
+        ax.contour(Rg,Zg,FLAG,[.5],colors='black')
+    else:
+        ax.contour(Rg,Zg,FLAG[:,0,:],[.5],colors='black')
     
     cb=plt.colorbar(ct)
     
@@ -2826,8 +2843,8 @@ if plot_br==1:
     
     
     
-    sc=ax.scatter(R[timeind_p,:],zz[timeind_p,:],c=bR[timeind_p,:],s=5,
-                  cmap=plt.cm.bwr,vmin=nemin,vmax=nemax,edgecolor='black',linewidth=0.5)
+    #sc=ax.scatter(R[timeind_p,:],zz[timeind_p,:],c=bR[timeind_p,:],s=5,
+    #              cmap=plt.cm.bwr,vmin=nemin,vmax=nemax,edgecolor='black',linewidth=0.5)
     
     sc=ax.scatter(R[timeind_p,flagRE[timeind_p,:]>0],zz[timeind_p,flagRE[timeind_p,:]>0],
                   c=bR[timeind_p,flagRE[timeind_p,:]>0],cmap=plt.cm.bwr,

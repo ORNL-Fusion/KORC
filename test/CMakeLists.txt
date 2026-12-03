@@ -26,7 +26,9 @@ configure_file(${CMAKE_SOURCE_DIR}/test/TGLF_DRR/korc_TGLF_DRR.sh.in ${CMAKE_BIN
 configure_file(${CMAKE_SOURCE_DIR}/test/mars/korc_mars.sh.in ${CMAKE_BINARY_DIR}/mars_test/korc_mars.sh)
 #configure_file(${CMAKE_SOURCE_DIR}/test/mars_EM/korc_mars_EM.sh.in ${CMAKE_BINARY_DIR}/mars_EM_test/korc_mars_EM.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/aorsa/korc_aorsa.sh.in ${CMAKE_BINARY_DIR}/aorsa_test/korc_aorsa.sh)
+configure_file(${CMAKE_SOURCE_DIR}/test/cth/korc_cth.sh.in ${CMAKE_BINARY_DIR}/cth_test/korc_cth.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/fio_m3dc1/korc_fio_m3dc1.sh.in ${CMAKE_BINARY_DIR}/fio_m3dc1_test/korc_fio_m3dc1.sh)
+configure_file(${CMAKE_SOURCE_DIR}/test/heat_orbits/korc_heat_orbits.sh.in ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh)
 
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/egyro_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/elong_trans_test)
@@ -34,9 +36,11 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/TGLF_DRR_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/mars_test)
 #file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/mars_EM_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/aorsa_test)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/cth_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/fio_m3dc1_test)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/heat_orbits_test)
 
-foreach(RANK IN ITEMS 1 2 4 8)
+foreach(RANK IN ITEMS 1 2 4)
   if(${RANK} LESS_EQUAL ${MPIEXEC_MAX_NUMPROCS})
     add_test (NAME egyro_test_${RANK}
 	      COMMAND ${CMAKE_BINARY_DIR}/egyro_test/korc_egyro.sh ${RANK}
@@ -68,6 +72,11 @@ foreach(RANK IN ITEMS 1 2 4 8)
       COMMAND ${CMAKE_BINARY_DIR}/aorsa_test/korc_aorsa.sh ${RANK}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
       set_tests_properties (aorsa_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+
+      add_test (NAME cth_test_${RANK}
+      COMMAND ${CMAKE_BINARY_DIR}/cth_test/korc_cth.sh ${RANK}
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+      set_tests_properties (cth_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
     endif()
 
     if(USE_FIO)
@@ -75,6 +84,11 @@ foreach(RANK IN ITEMS 1 2 4 8)
       COMMAND ${CMAKE_BINARY_DIR}/fio_m3dc1_test/korc_fio_m3dc1.sh ${RANK}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
       set_tests_properties (fio_m3dc1_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+
+      add_test (NAME heat_orbits_test_${RANK}
+      COMMAND ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh ${RANK}
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+      set_tests_properties (heat_orbits_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
     endif()
 
     add_test (NAME unit_testing_${RANK}

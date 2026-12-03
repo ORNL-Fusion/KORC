@@ -1,4 +1,4 @@
-name: agate
+name: agate-regression
 on: [ push, workflow_dispatch ]
 
 env:
@@ -34,7 +34,7 @@ jobs:
         if: ${{ steps.spack-cache.outputs.cache-hit != 'true' }}
         run: |
           . ./spack/share/spack/setup-env.sh
-
+          
           spack config add config:install_tree:padded_length:128
           spack compiler find
 

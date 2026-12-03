@@ -17,6 +17,7 @@ module korc_input
   ! Append simulation results after previous simulation_time reached
   LOGICAL :: load_balance = .FALSE.
   LOGICAL :: reinit = .FALSE.
+  LOGICAL :: external_load = .FALSE.
     ! Begin a new simulation, reinitializing from restart file state
   REAL(rp) :: simulation_time = 1.E-3
     ! Total aimed simulation time in seconds
@@ -48,7 +49,7 @@ module korc_input
     ! specified in "filename".
     ! 'UNIFORM' A uniform magnetic field used to advance only electrons'
     ! velocity.
-  CHARACTER(150) :: magnetic_field_filename = 'C1.h5'
+  CHARACTER(200) :: magnetic_field_filename = 'C1.h5'
   !  magnetic_field_filename = 'JFIT_D3D_164409_1405ms.h5'
   CHARACTER(150) ::  magnetic_field_directory
   CHARACTER(150) ::  magnetic_field_list
@@ -237,6 +238,7 @@ module korc_input
     ! In (R,PHI,Z) [m,deg,m]
   REAL(rp), DIMENSION(2) :: DiMESdims = (/0.025,0.01/)
     ! In (radius of semi-spheriod, height of semi-spheriod) [m,m]
+  INTEGER :: field_period = 1
 
   !! -----------------------------------------------
   !! plasmaProfiles
@@ -308,7 +310,7 @@ module korc_input
   !! -----------------------------------------------
   !! CollisionParamsMultipleSpecies
   !! -----------------------------------------------
-  INTEGER :: num_impurity_species = 1
+  INTEGER :: num_impurity_species = 0
   REAL(rp) :: Te_mult = 2.0
     ! Background electron temperature in eV
   REAL(rp) :: ne_mult = 4.E20
@@ -464,7 +466,7 @@ CONTAINS
          restart_overwrite_frequency,FokPlan,GC_rad_SDE,bound_electron_model,&
          FO_GC_compare,SameRandSeed,SC_E,reinit,SC_E_add,time_slice,rmax, &
          rmin,zmax,zmin,pchunk,magnetic_field_directory,magnetic_field_list,&
-         LargeCollisions,load_balance,recycle_losses,diffusion
+         LargeCollisions,load_balance,recycle_losses,diffusion,external_load
     NAMELIST /plasma_species/ ppp,q,m,Eno,etao,Eo_lims,etao_lims,runaway, &
          spatial_distribution,energy_distribution,pitch_distribution,Ro, &
          PHIo,Zo,r_inner,r_outter,falloff_rate,shear_factor,sigmaR,sigmaZ, &
@@ -480,7 +482,7 @@ CONTAINS
          dim_1D,dt_E_SC,Ip_exp,PSIp_lim,Dim2x1t,t0_2x1t,E_2x1t,ReInterp_2x1t, &
          ind0_2x1t,PSIp_0,B1field,psip_conv,MARS_AMP_Scale,Analytic_D3D_IWL, &
          ntiles,circumradius,AORSA_AMP_Scale,AORSA_freq,AORSA_nmode,AORSA_mmode,width,psir,E1field, &
-         useLCFS,useDiMES,DiMESloc,DiMESdims,MARS_phase,MARS_max,MARS_quas_fac
+         useLCFS,useDiMES,DiMESloc,DiMESdims,MARS_phase,MARS_max,MARS_quas_fac,field_period
     NAMELIST /plasmaProfiles/ radius_profile,ne_profile,neo,n_ne,a_ne, &
          Te_profile,Teo,n_Te,a_Te,n_REr0,n_tauion,n_lamfront,n_lamback, &
          Zeff_profile,Zeffo,n_Zeff,a_Zeff,filename,axisymmetric, &

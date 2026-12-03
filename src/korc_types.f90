@@ -197,6 +197,7 @@ module korc_types
      !! reached.
      LOGICAL 			:: load_balance
      LOGICAL  :: reinit
+     LOGICAL :: external_load
      !! Flag to begin a new simulation, reinitializing from restart file state
      REAL(rp) 			:: simulation_time
      !! Total simulation time in seconds.
@@ -785,6 +786,7 @@ module korc_types
      REAL(rp),DIMENSION(2) :: DiMESdims
      INTEGER :: FlatWall
      REAL(rp) :: RZwall
+     INTEGER :: field_period
 
   END TYPE FIELDS
 

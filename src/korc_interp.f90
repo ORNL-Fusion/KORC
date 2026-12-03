@@ -3345,12 +3345,19 @@ subroutine interp_FO3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_X,B_Y,B_Z, &
    INTEGER                                      :: cc
    !! Particle chunk iterator.
    INTEGER(is),DIMENSION(pchunk),INTENT(INOUT)   :: flag_cache
+   INTEGER,DIMENSION(pchunk) :: period
+   REAL(rp) :: period_arc
 
    call check_if_in_fields_domain_p(pchunk,F,Y_R,Y_PHI,Y_Z,flag_cache)
 
+   period_arc=2*C_PI/F%field_period
+
    do cc=1_idef,pchunk
+
+      period(cc)=floor(Y_PHI(cc)/period_arc)
+
       call EZspline_interp3_FOvars(bfield_3d%R,bfield_3d%PHI,bfield_3d%Z,efield_3d%R, &
-            efield_3d%PHI,efield_3d%Z,Y_R(cc),Y_PHI(cc),Y_Z(cc),B_R(cc),B_PHI(cc),B_Z(cc), &
+            efield_3d%PHI,efield_3d%Z,Y_R(cc),Y_PHI(cc)-period(cc)*period_arc,Y_Z(cc),B_R(cc),B_PHI(cc),B_Z(cc), &
             E_R(cc),E_PHI(cc),E_Z(cc),ezerr)
       call EZspline_error(ezerr)
 
@@ -4655,7 +4662,7 @@ subroutine interp_bmag_p(pchunk,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z)
 
 end subroutine interp_bmag_p
 
-subroutine interp_3D_bfields(params,Y,B,flag)
+subroutine interp_3D_bfields(params,F,Y,B,flag)
    !> @brief Subroutine for interpolating the pre-computed, 3-D magnetic field to the particles' position.
    !!
    !! @param[in] Y Particles' position in cylindrical coordinates, Y(1,:) = \(R\), Y(2,:) = \(\phi\), and Y(3,:) = \(Z\).
@@ -4665,51 +4672,58 @@ subroutine interp_3D_bfields(params,Y,B,flag)
    !! @param pp Particle iterator.
    !! @param ss Species iterator.
    TYPE(KORC_PARAMS), INTENT(IN)      :: params
+   TYPE(FIELDS), INTENT(IN)       :: F
    REAL(rp), DIMENSION(:,:), ALLOCATABLE, INTENT(IN)      :: Y
    REAL(rp), DIMENSION(:,:), ALLOCATABLE, INTENT(INOUT)   :: B
-   REAL(rp), DIMENSION(:,:), ALLOCATABLE                  :: F
+   REAL(rp), DIMENSION(:,:), ALLOCATABLE                  :: Btmp
    INTEGER(is), DIMENSION(:), ALLOCATABLE, INTENT(INOUT)  :: flag
    INTEGER                                                :: pp
    INTEGER                                                :: ss
+   INTEGER :: period
+   REAL(rp) :: period_arc
 
    ss = size(Y,1)
 
-   ALLOCATE(F(ss,3))
+   period_arc=2*C_PI/F%field_period
+
+   ALLOCATE(Btmp(ss,3))
    !$OMP PARALLEL DO FIRSTPRIVATE(ss) PRIVATE(pp,ezerr) &
    !$OMP& SHARED(F,Y,B,flag,bfield_3d)
    do pp=1_idef,ss
       if ( flag(pp) .EQ. 1_is ) then
-         call EZspline_interp3_single(bfield_3d%R, Y(pp,1), Y(pp,2), Y(pp,3), &
-               F(pp,1), ezerr)
+
+        period=floor(Y(pp,2)/period_arc)
+
+         call EZspline_interp3_single(bfield_3d%R, Y(pp,1), Y(pp,2)-period*period_arc, Y(pp,3), &
+               Btmp(pp,1), ezerr)
          call EZspline_error(ezerr)
 
          if (ezerr .NE. 0) then ! We flag the particle as lost
             flag(pp) = 0_is
          end if
 
-         call EZspline_interp3_single(bfield_3d%PHI, Y(pp,1), Y(pp,2), Y(pp,3), &
-               F(pp,2), ezerr)
+         call EZspline_interp3_single(bfield_3d%PHI, Y(pp,1), Y(pp,2)-period*period_arc, Y(pp,3), &
+               Btmp(pp,2), ezerr)
          call EZspline_error(ezerr)
 
-         call EZspline_interp3_single(bfield_3d%Z, Y(pp,1), Y(pp,2), Y(pp,3), &
-               F(pp,3), ezerr)
+         call EZspline_interp3_single(bfield_3d%Z, Y(pp,1), Y(pp,2)-period*period_arc, Y(pp,3), &
+               Btmp(pp,3), ezerr)
          call EZspline_error(ezerr)
 
          if (.not.params%GC_coords) then
-            B(pp,1) = F(pp,1)*COS(Y(pp,2)) - F(pp,2)*SIN(Y(pp,2))
-            B(pp,2) = F(pp,1)*SIN(Y(pp,2)) + F(pp,2)*COS(Y(pp,2))
-            B(pp,3) = F(pp,3)
+            B(pp,1) = Btmp(pp,1)*COS(Y(pp,2)) - Btmp(pp,2)*SIN(Y(pp,2))
+            B(pp,2) = Btmp(pp,1)*SIN(Y(pp,2)) + Btmp(pp,2)*COS(Y(pp,2))
+            B(pp,3) = Btmp(pp,3)
          else
-            B(pp,1) = F(pp,1)
-            B(pp,2) = F(pp,2)
-            B(pp,3) = F(pp,3)
+            B(pp,1) = Btmp(pp,1)
+            B(pp,2) = Btmp(pp,2)
+            B(pp,3) = Btmp(pp,3)
          end if
-
 
       end if
    end do
    !$OMP END PARALLEL DO
-   DEALLOCATE(F)
+   DEALLOCATE(Btmp)
 end subroutine interp_3D_bfields
 
 subroutine calculate_magnetic_field(params,Y,F,B,E,PSI_P,flag)
@@ -5191,6 +5205,97 @@ subroutine calculate_GCfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z, &
 
 end subroutine calculate_GCfields_p
 
+subroutine calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z, &
+   E_R,E_PHI,E_Z, &
+   curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z,flag_cache,PSIp)
+   INTEGER, INTENT(IN)  :: pchunk
+   REAL(rp), DIMENSION(pchunk), INTENT(IN)      :: Y_R,Y_PHI,Y_Z
+   TYPE(FIELDS), INTENT(IN)                               :: F
+   REAL(rp), DIMENSION(pchunk),  INTENT(OUT)   :: B_R,B_PHI,B_Z
+   REAL(rp), DIMENSION(pchunk),  INTENT(OUT)   :: gradB_R,gradB_PHI,gradB_Z
+   REAL(rp), DIMENSION(pchunk),  INTENT(OUT)   :: curlb_R,curlb_PHI,curlb_Z
+   REAL(rp), DIMENSION(pchunk),  INTENT(OUT)   :: E_R,E_PHI,E_Z
+   REAL(rp)   :: Bmag
+   INTEGER                                                :: cc
+   REAL(rp), DIMENSION(pchunk),INTENT(OUT)  :: PSIp
+   REAL(rp), DIMENSION(6)  :: A
+   INTEGER(is),DIMENSION(pchunk),INTENT(INOUT)   :: flag_cache
+   REAL(rp) :: psip_conv
+
+   psip_conv=F%psip_conv
+
+   call check_if_in_fields_domain_p(pchunk,F,Y_R,Y_PHI,Y_Z,flag_cache)
+
+   !A(:,1) = PSIp
+   !A(:,2) = dPSIp/dR
+   !A(:,3) = dPSIp/dZ
+   !A(:,4) = d^2PSIp/dR^2
+   !A(:,5) = d^2PSIp/dZ^2
+   !A(:,6) = d^2PSIp/dRdZ
+
+   !$OMP SIMD
+   !    !$OMP& aligned(PSIp,A,B_R,Y_R,B_PHI,B_Z,Bmag,gradB_R,gradB_PHI,gradB_Z, &
+   !    !$OMP& curlb_R,curlb_PHI,curlb_Z,E_R,E_PHI,E_Z)
+   do cc=1_idef,pchunk
+         call EZspline_interp2_GCvarswE(bfield_2d%A, bfield_2d%A, Y_R(cc), Y_Z(cc), A, &
+         PSIp(cc), ezerr)
+      call EZspline_error(ezerr)
+
+      B_R(cc) = psip_conv*A(3)/Y_R(cc)
+      ! BR = (dA/dZ)/R
+      B_PHI(cc) = -F%Bo*F%Ro/Y_R(cc)
+      ! BPHI = Fo*Ro/R
+      B_Z(cc) = -psip_conv*A(2)/Y_R(cc)
+      ! BR = -(dA/dR)/R
+
+            !From FIO where GC fields are calculated from 3D M3DC1 simulations
+            !dBRdR=dBtmp(1)*(params%cpp%length/params%cpp%Bo)
+            ! dBPHIdR=dBtmp(2)*(params%cpp%length/params%cpp%Bo)
+            ! dBZdR=dBtmp(3)*(params%cpp%length/params%cpp%Bo)
+            ! dBRdPHI=dBtmp(4)/params%cpp%Bo
+            ! dBPHIdPHI=dBtmp(5)/params%cpp%Bo
+            ! dBZdPHI=dBtmp(6)/params%cpp%Bo
+            ! dBRdZ=dBtmp(7)*(params%cpp%length/params%cpp%Bo)
+            ! dBPHIdZ=dBtmp(8)*(params%cpp%length/params%cpp%Bo)
+            ! dBZdZ=dBtmp(9)*(params%cpp%length/params%cpp%Bo)
+
+
+            ! gradB_R(pp)=(B_R(pp)*dBRdR+B_PHI(pp)*dBPHIdR+B_Z(pp)*dBZdR)/ &
+            !      Bmag
+            ! gradB_PHI(pp)=(B_R(pp)*dBRdPHI+B_PHI(pp)*dBPHIdPHI+ &
+            !      B_Z(pp)*dBZdPHI)/(Y_R(pp)*Bmag)
+            ! gradB_Z(pp)=(B_R(pp)*dBRdZ+B_PHI(pp)*dBPHIdZ+B_Z(pp)*dBZdZ)/ &
+            !      Bmag
+
+            ! curlb_R(pp)=(Bmag/Y_R(pp)*dBZdPHI-B_Z(pp)*gradB_PHI(pp)- &
+            !      Bmag*dBPHIdZ+B_PHI(pp)*gradB_Z(pp))/(Bmag*Bmag)
+            ! curlb_PHI(pp)=(Bmag*dBRdZ-B_R(pp)*gradB_Z(pp)- &
+            !      Bmag*dBZdR+B_Z(pp)*gradB_R(pp))/(Bmag*Bmag)
+            ! curlb_Z(pp)=(Bmag/Y_R(pp)*B_PHI(pp)+Bmag*dBPHIdR- &
+            !      B_PHI(pp)*gradB_R(pp)- &
+            !      Bmag/Y_R(pp)*dBRdPHI+B_R(pp)*gradB_PHI(pp))/(Bmag*Bmag)
+
+      Bmag=sqrt(B_R(cc)*B_R(cc)+B_PHI(cc)*B_PHI(cc)+B_Z(cc)*B_Z(cc))
+
+      gradB_R(cc)=(B_R(cc)*psip_conv*A(6)-B_Z(cc)*psip_conv*A(4)- &
+            Bmag*Bmag)/(Y_R(cc)*Bmag)
+      gradB_PHI(cc)=0._rp
+      gradB_Z(cc)=(B_R(cc)*psip_conv*A(5)-B_Z(cc)*psip_conv*A(6))/ &
+            (Y_R(cc)*Bmag)
+
+      curlb_R(cc)=B_PHI(cc)*gradB_Z(cc)/(Bmag*Bmag)
+      curlb_PHI(cc)=(Bmag/Y_R(cc)*(B_Z(cc)+psip_conv*A(4)+ &
+            psip_conv*A(5))-B_R(cc)*gradB_Z(cc)+B_Z(cc)*gradB_R(cc))/ &
+            (Bmag*Bmag)
+      curlb_Z(cc)=-B_PHI(cc)*gradB_R(cc)/(Bmag*Bmag)
+
+      E_R(cc) = 0._rp
+      E_PHI(cc) = F%Eo*F%Ro/Y_R(cc)
+      E_Z(cc) = 0._rp
+   end do
+
+end subroutine calculate_GC3Dfields_p
+
 subroutine calculate_GCfields_2x1t_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z, &
    E_R,E_PHI,E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z, &
    flag_cache,PSIp,time)
@@ -5415,7 +5520,8 @@ subroutine interp_fields(params,prtcls,F)
   !! See [[korc_types]] and [[korc_fields]].
   integer :: pp
 
-  if (.not.params%GC_coords) call cart_to_cyl(prtcls%X,prtcls%Y)
+  if ((.not.params%GC_coords).or.(params%external_load)) &
+    call cart_to_cyl(prtcls%X,prtcls%Y)
 
   !  write(output_unit_write,'("BR: ",E17.10)') prtcls%BR(:,1)
   !  write(output_unit_write,'("Y: ",E17.10)') prtcls%X(2,1)
@@ -5514,7 +5620,7 @@ subroutine interp_fields(params,prtcls,F)
   end if
 
   if (ALLOCATED(F%B_3D%R).and.F%Bfield) then
-    call interp_3D_bfields(params,prtcls%Y,prtcls%B,prtcls%flagCon)
+    call interp_3D_bfields(params,F,prtcls%Y,prtcls%B,prtcls%flagCon)
   end if
 
    !  if (ALLOCATED(F%E_2D%R).and.F%Efield) then
@@ -5881,6 +5987,8 @@ subroutine get_fio_magnetic_fields(prtcls, F, params)
              x(1) = prtcls%Y(pp,1)*params%cpp%length
              x(2) = prtcls%Y(pp,2)
              x(3) = prtcls%Y(pp,3)*params%cpp%length
+
+             !if (pp.EQ. 1) write(6,*) x(:)
 
              !prtcls%hint(pp)=c_null_ptr
 
