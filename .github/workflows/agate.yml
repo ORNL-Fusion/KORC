@@ -1,54 +1,59 @@
 name: agate
 on: [ push, workflow_dispatch ]
 
+env:
+  NODE_OPTIONS: "--disable-warning=DEP0040"
+
 jobs:
   job_one:
     runs-on: ubuntu-latest
     steps:
+      - name: Setup Compatible Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: spack cache
         id: spack-cache
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
-          key: spack-cache-sandlot-8
+          key: spack-cache-sandlot-9
           path: |
             ./spack
             ~/.spack
 
-      - if: ${{ steps.spack-cache.outputs.cache-hit != 'true' }}
-        name: grab spack
+      - name: grab spack
+        if: ${{ steps.spack-cache.outputs.cache-hit != 'true' }}
         uses: actions/checkout@v4
         with:
           repository: 'spack/spack'
           ref: 'v0.21.1'
           path: './spack'
-        #
-        #   git clone --depth=1 --single-branch --branch v0.21.1 https://github.com/spack/spack.git
-        #
 
-      - if: ${{ steps.spack-cache.outputs.cache-hit != 'true' }}
-        name: spack install
+      - name: spack install
+        if: ${{ steps.spack-cache.outputs.cache-hit != 'true' }}
         run: |
           . ./spack/share/spack/setup-env.sh
 
           spack config add config:install_tree:padded_length:128
-
           spack compiler find
-          spack install --no-cache gcc@13.2.0
-          spack compiler add $(spack location -i gcc@13.2.0)
 
-          spack install --no-cache cmake %gcc@13.2.0
-          spack install --no-cache hdf5+fortran+mpi %gcc@13.2.0
+          spack config add "packages:all:compiler:[gcc@14.3.0]"
+          spack config add "packages:all:target:[x86_64_v3]"
+
+          spack install --no-cache cmake %gcc@14.3.0 target=x86_64_v3
+          spack install --no-cache hdf5+fortran+mpi %gcc@14.3.0 target=x86_64_v3
 
           spack gc -y
-
 
   job_two:
     needs: job_one
     runs-on: ubuntu-latest
     steps:
       - name: Get number of CPU cores
-        uses: SimenB/github-actions-cpu-cores@v2
         id: cpu-cores
+        run: echo "count=$(nproc)" >> "$GITHUB_OUTPUT"
+
       - name: grab main project
         uses: actions/checkout@v4
         with:
@@ -56,33 +61,30 @@ jobs:
 
       - name: spack cache
         id: spack-cache
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
-          key: spack-cache-sandlot-8
+          key: spack-cache-sandlot-9
           path: |
             ./spack
             ~/.spack
 
       - name: build korc
         run: |
-
           pwd
           tree -L 2
 
           . ./spack/share/spack/setup-env.sh
 
-          #spack find -ldf
           spack compilers
 
-          spack load gcc@13.2.0
-          spack load cmake             %gcc@13.2.0
-          spack load hdf5+fortran+mpi  %gcc@13.2.0
+          spack load cmake             %gcc@14.3.0 target=x86_64_v3
+          spack load hdf5+fortran+mpi  %gcc@14.3.0 target=x86_64_v3
 
           set -x
           which cmake     && cmake     --version
           which gfortran  && gfortran  --version
           which h5diff    && h5diff    --version
-          set -x
+          set +x
 
           cd ./KORC
           ./build.sh
@@ -90,7 +92,7 @@ jobs:
       - name: test korc
         run: |
           . ./spack/share/spack/setup-env.sh
-          spack load hdf5+fortran+mpi  %gcc@13.2.0
+          spack load hdf5+fortran+mpi  %gcc@14.3.0 target=x86_64_v3
           
           ./KORC/ci_stub/agate_job_test.sh
 
@@ -102,5 +104,3 @@ jobs:
           pwd
           ls -la
           cat ./KORC/build/CMakeCache.txt
-
-
