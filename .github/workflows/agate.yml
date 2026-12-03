@@ -1,6 +1,9 @@
 name: agate-regression
 on: [ push, workflow_dispatch ]
 
+env:
+  NODE_OPTIONS: "--disable-warning=DEP0040"
+
 jobs:
   job_one:
     runs-on: ubuntu-latest
@@ -14,8 +17,7 @@ jobs:
         id: spack-cache
         uses: actions/cache@v4
         with:
-          # Fixed static key acting as your testing baseline
-          key: spack-cache-sandlot-8
+          key: spack-cache-sandlot-9
           path: |
             ./spack
             ~/.spack
@@ -35,11 +37,13 @@ jobs:
           
           spack config add config:install_tree:padded_length:128
           spack compiler find
-          
+
           spack config add "packages:all:compiler:[gcc@14.3.0]"
-          
-          spack install --no-cache cmake %gcc@14.3.0
-          spack install --no-cache hdf5+fortran+mpi %gcc@14.3.0
+          spack config add "packages:all:target:[x86_64_v3]"
+
+          spack install --no-cache cmake %gcc@14.3.0 target=x86_64_v3
+          spack install --no-cache hdf5+fortran+mpi %gcc@14.3.0 target=x86_64_v3
+
           spack gc -y
 
   job_two:
@@ -47,8 +51,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get number of CPU cores
-        uses: SimenB/github-actions-cpu-cores@v2
         id: cpu-cores
+        run: echo "count=$(nproc)" >> "$GITHUB_OUTPUT"
+
       - name: grab main project
         uses: actions/checkout@v4
         with:
@@ -58,31 +63,28 @@ jobs:
         id: spack-cache
         uses: actions/cache@v4
         with:
-          key: spack-cache-sandlot-8
+          key: spack-cache-sandlot-9
           path: |
             ./spack
             ~/.spack
 
       - name: build korc
         run: |
-
           pwd
           tree -L 2
 
           . ./spack/share/spack/setup-env.sh
 
-          #spack find -ldf
           spack compilers
 
-          #spack load gcc@14.3.0
-          spack load cmake             %gcc@14.3.0
-          spack load hdf5+fortran+mpi  %gcc@14.3.0
+          spack load cmake             %gcc@14.3.0 target=x86_64_v3
+          spack load hdf5+fortran+mpi  %gcc@14.3.0 target=x86_64_v3
 
           set -x
           which cmake     && cmake     --version
           which gfortran  && gfortran  --version
           which h5diff    && h5diff    --version
-          set -x
+          set +x
 
           cd ./KORC
           ./build.sh
@@ -90,7 +92,7 @@ jobs:
       - name: test korc
         run: |
           . ./spack/share/spack/setup-env.sh
-          spack load hdf5+fortran+mpi  %gcc@14.3.0
+          spack load hdf5+fortran+mpi  %gcc@14.3.0 target=x86_64_v3
           
           ./KORC/ci_stub/agate_job_test.sh
 
@@ -102,5 +104,3 @@ jobs:
           pwd
           ls -la
           cat ./KORC/build/CMakeCache.txt
-
-
