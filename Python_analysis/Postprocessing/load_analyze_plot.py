@@ -44,12 +44,7 @@ dir_num=1
 #run_directory=['/home/21b/KORC/test/elong_trans/rank_1']
 #run_directory=['/home/21b/KORC/test/TGLF_DRR/tmp']
 #run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TGLF_DRR/TEST1']
-<<<<<<< HEAD
 run_directory=['/home/21b/KORC/test/cth/rank_1']
-=======
-run_directory=['/home/21b/KORC/test/heat_orbits/rank_4']
-#run_directory=['/home/21b/KORC/test/fio_m3dc1/rank_8']
->>>>>>> heat_orbits
 
 for kk in range(0,dir_num):
 
@@ -493,11 +488,7 @@ elif orbit_model[0:2]=='GC':
     vperp=vmag*np.sin(np.radians(eta))
     vpll=vmag*np.cos(np.radians(eta))
 
-<<<<<<< HEAD
-if field_eval == 'eqn':
-=======
 if (field_eval=='eqn'):
->>>>>>> heat_orbits
     rm=np.sqrt((R-R0)**2+((zz-Z0)/kappa)**2)
 else:
     rm=np.sqrt((R-R0)**2+(zz-Z0)**2)

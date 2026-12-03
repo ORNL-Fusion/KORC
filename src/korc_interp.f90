@@ -5248,7 +5248,32 @@ subroutine calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z, &
       B_Z(cc) = -psip_conv*A(2)/Y_R(cc)
       ! BR = -(dA/dR)/R
 
+            !From FIO where GC fields are calculated from 3D M3DC1 simulations
+            !dBRdR=dBtmp(1)*(params%cpp%length/params%cpp%Bo)
+            ! dBPHIdR=dBtmp(2)*(params%cpp%length/params%cpp%Bo)
+            ! dBZdR=dBtmp(3)*(params%cpp%length/params%cpp%Bo)
+            ! dBRdPHI=dBtmp(4)/params%cpp%Bo
+            ! dBPHIdPHI=dBtmp(5)/params%cpp%Bo
+            ! dBZdPHI=dBtmp(6)/params%cpp%Bo
+            ! dBRdZ=dBtmp(7)*(params%cpp%length/params%cpp%Bo)
+            ! dBPHIdZ=dBtmp(8)*(params%cpp%length/params%cpp%Bo)
+            ! dBZdZ=dBtmp(9)*(params%cpp%length/params%cpp%Bo)
 
+
+            ! gradB_R(pp)=(B_R(pp)*dBRdR+B_PHI(pp)*dBPHIdR+B_Z(pp)*dBZdR)/ &
+            !      Bmag
+            ! gradB_PHI(pp)=(B_R(pp)*dBRdPHI+B_PHI(pp)*dBPHIdPHI+ &
+            !      B_Z(pp)*dBZdPHI)/(Y_R(pp)*Bmag)
+            ! gradB_Z(pp)=(B_R(pp)*dBRdZ+B_PHI(pp)*dBPHIdZ+B_Z(pp)*dBZdZ)/ &
+            !      Bmag
+
+            ! curlb_R(pp)=(Bmag/Y_R(pp)*dBZdPHI-B_Z(pp)*gradB_PHI(pp)- &
+            !      Bmag*dBPHIdZ+B_PHI(pp)*gradB_Z(pp))/(Bmag*Bmag)
+            ! curlb_PHI(pp)=(Bmag*dBRdZ-B_R(pp)*gradB_Z(pp)- &
+            !      Bmag*dBZdR+B_Z(pp)*gradB_R(pp))/(Bmag*Bmag)
+            ! curlb_Z(pp)=(Bmag/Y_R(pp)*B_PHI(pp)+Bmag*dBPHIdR- &
+            !      B_PHI(pp)*gradB_R(pp)- &
+            !      Bmag/Y_R(pp)*dBRdPHI+B_R(pp)*gradB_PHI(pp))/(Bmag*Bmag)
 
       Bmag=sqrt(B_R(cc)*B_R(cc)+B_PHI(cc)*B_PHI(cc)+B_Z(cc)*B_Z(cc))
 
@@ -5269,7 +5294,7 @@ subroutine calculate_GC3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z, &
       E_Z(cc) = 0._rp
    end do
 
-end subroutine calculate_GCfields_p
+end subroutine calculate_GC3Dfields_p
 
 subroutine calculate_GCfields_2x1t_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_R,B_PHI,B_Z, &
    E_R,E_PHI,E_Z,curlb_R,curlb_PHI,curlb_Z,gradB_R,gradB_PHI,gradB_Z, &
