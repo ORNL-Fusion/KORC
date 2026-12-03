@@ -45,6 +45,7 @@ dir_num=1
 #run_directory=['/home/21b/KORC/test/TGLF_DRR/tmp']
 #run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TGLF_DRR/TEST1']
 #run_directory=['/home/21b/KORC/test/cth/rank_1']
+run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TGLF_DRR/TEST1']
 
 for kk in range(0,dir_num):
 
