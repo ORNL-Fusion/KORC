@@ -3002,7 +3002,7 @@ subroutine EZspline_interp3_FOvars(spline_oBR, spline_oBPHI, &
       spline_oBR%fspl(1,1,1,1), spline_oBPHI%fspl(1,1,1,1), &
       spline_oBZ%fspl(1,1,1,1), spline_oER%fspl(1,1,1,1), &
       spline_oEPHI%fspl(1,1,1,1), spline_oEZ%fspl(1,1,1,1), &
-      spline_oBR%n1, spline_oBR%n1, &
+      spline_oBR%n1, spline_oBR%n2, &
       fBR, fBPHI, fBZ, fER, fEPHI, fEZ, ifail)
 
    if(ifail /= 0) ier = 97

@@ -1,0 +1,23 @@
+#!/bin/bash
+
+set -ex
+
+#define input file
+INPUT_FILE="${CMAKE_SOURCE_DIR}/test/cth/input_file_cth.korc"
+#define output directory
+OUT_DIR="cth_test/rank_$1"
+
+#check that output directory doesn't exist so bash doesn't complain
+if [ ! -d $OUT_DIR ]; then
+  mkdir -p $OUT_DIR
+fi
+if [ ! -f CTH_22021641_1.62_0.vmec.h5 ]; then
+  ln -s ${CMAKE_SOURCE_DIR}/test/cth/CTH_22021641_1.62_0.vmec.h5 CTH_22021641_1.62_0.vmec.h5
+fi
+
+${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ./xkorc $INPUT_FILE $OUT_DIR/
+
+for i in $(seq 0 $(($1-1)));
+do
+  h5diff -r -p 0.000008 $OUT_DIR/file_$i.h5 ${CMAKE_SOURCE_DIR}/test/cth/rank_$1/file_$i.h5
+done
