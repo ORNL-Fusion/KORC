@@ -17,6 +17,7 @@ module korc_input
   ! Append simulation results after previous simulation_time reached
   LOGICAL :: load_balance = .FALSE.
   LOGICAL :: reinit = .FALSE.
+  LOGICAL :: external_load = .FALSE.
     ! Begin a new simulation, reinitializing from restart file state
   REAL(rp) :: simulation_time = 1.E-3
     ! Total aimed simulation time in seconds
@@ -48,7 +49,7 @@ module korc_input
     ! specified in "filename".
     ! 'UNIFORM' A uniform magnetic field used to advance only electrons'
     ! velocity.
-  CHARACTER(150) :: magnetic_field_filename = 'C1.h5'
+  CHARACTER(200) :: magnetic_field_filename = 'C1.h5'
   !  magnetic_field_filename = 'JFIT_D3D_164409_1405ms.h5'
   CHARACTER(150) ::  magnetic_field_directory
   CHARACTER(150) ::  magnetic_field_list
@@ -309,7 +310,7 @@ module korc_input
   !! -----------------------------------------------
   !! CollisionParamsMultipleSpecies
   !! -----------------------------------------------
-  INTEGER :: num_impurity_species = 1
+  INTEGER :: num_impurity_species = 0
   REAL(rp) :: Te_mult = 2.0
     ! Background electron temperature in eV
   REAL(rp) :: ne_mult = 4.E20
@@ -465,7 +466,7 @@ CONTAINS
          restart_overwrite_frequency,FokPlan,GC_rad_SDE,bound_electron_model,&
          FO_GC_compare,SameRandSeed,SC_E,reinit,SC_E_add,time_slice,rmax, &
          rmin,zmax,zmin,pchunk,magnetic_field_directory,magnetic_field_list,&
-         LargeCollisions,load_balance,recycle_losses,diffusion
+         LargeCollisions,load_balance,recycle_losses,diffusion,external_load
     NAMELIST /plasma_species/ ppp,q,m,Eno,etao,Eo_lims,etao_lims,runaway, &
          spatial_distribution,energy_distribution,pitch_distribution,Ro, &
          PHIo,Zo,r_inner,r_outter,falloff_rate,shear_factor,sigmaR,sigmaZ, &
