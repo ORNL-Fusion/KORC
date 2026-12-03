@@ -11,8 +11,8 @@ OUT_DIR="cth_test/rank_$1"
 if [ ! -d $OUT_DIR ]; then
   mkdir -p $OUT_DIR
 fi
-if [ ! -f cth_grid.h5 ]; then
-  ln -s ${CMAKE_SOURCE_DIR}/test/cth/cth_grid.h5 cth_grid.h5
+if [ ! -f CTH_22021641_1.62_0.vmec.h5 ]; then
+  ln -s ${CMAKE_SOURCE_DIR}/test/cth/CTH_22021641_1.62_0.vmec.h5 CTH_22021641_1.62_0.vmec.h5
 fi
 
 ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ./xkorc $INPUT_FILE $OUT_DIR/

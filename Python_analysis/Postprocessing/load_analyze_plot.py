@@ -1088,7 +1088,7 @@ plot_Te=0
 plot_ephi=0
 plot_br=0
 plot_bz=0
-plot_bphi=1
+plot_bphi=0
 plot_psip=0
 plot_histRZ_ext=0
 plot_histKeta=0
@@ -1107,7 +1107,7 @@ plot_deconhist=0
 plot_inc_ang=0
 tmpplot=0
 plot_psi=0
-plot_histRZ_m3dc1=1
+plot_histRZ_m3dc1=0
 plotallangle_fourplot = 0
 plot_histtmp = 0
 plot_evoI = 0
@@ -2590,7 +2590,8 @@ if plot_histeta==1:
 if plot_evo1D==1:
     fig,ax=plt.subplots()
     
-    tmp=mu
+    tmp=(mu-mu[0])/mu[0]
+    #tmp=R
     
     ax.plot(time, tmp)
     

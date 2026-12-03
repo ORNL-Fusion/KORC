@@ -74,7 +74,7 @@ foreach(RANK IN ITEMS 1 2 4)
       set_tests_properties (aorsa_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
 
       add_test (NAME cth_test_${RANK}
-      COMMAND ${CMAKE_BINARY_DIR}/cth_test/cth_aorsa.sh ${RANK}
+      COMMAND ${CMAKE_BINARY_DIR}/cth_test/korc_cth.sh ${RANK}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
       set_tests_properties (cth_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
     endif()

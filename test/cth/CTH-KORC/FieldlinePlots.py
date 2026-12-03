@@ -217,7 +217,7 @@ Z_slice = Z[:, phi_idx, :]
 
 # Mask values outside Vacuum Vessel
 R_major = 0.75
-a_minor = 0.30
+a_minor = 0.10
 
 a_slice = (Z_slice**2 + (R_slice - R_major)**2)**0.5 
 
