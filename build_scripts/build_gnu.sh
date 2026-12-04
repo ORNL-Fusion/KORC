@@ -5,8 +5,8 @@ BUILD_TYPE=Debug
 rm -f CMakeCache.txt
 rm -rf CMakeFiles
 
-rm -rf ./build && mkdir $_
-cd build
+rm -rf ./build_gnu && mkdir $_
+cd build_gnu
 
 export FC=/usr/bin/gfortran-11
 
