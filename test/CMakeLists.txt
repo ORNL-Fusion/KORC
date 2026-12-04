@@ -28,7 +28,7 @@ configure_file(${CMAKE_SOURCE_DIR}/test/mars/korc_mars.sh.in ${CMAKE_BINARY_DIR}
 configure_file(${CMAKE_SOURCE_DIR}/test/aorsa/korc_aorsa.sh.in ${CMAKE_BINARY_DIR}/aorsa_test/korc_aorsa.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/cth/korc_cth.sh.in ${CMAKE_BINARY_DIR}/cth_test/korc_cth.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/fio_m3dc1/korc_fio_m3dc1.sh.in ${CMAKE_BINARY_DIR}/fio_m3dc1_test/korc_fio_m3dc1.sh)
-configure_file(${CMAKE_SOURCE_DIR}/test/fio_m3dc1_alpha/korc_fio_m3dc1_alpha.sh.in ${CMAKE_BINARY_DIR}/fio_m3dc1_test/korc_fio_m3dc1_alpha.sh)
+configure_file(${CMAKE_SOURCE_DIR}/test/fio_m3dc1_alpha/korc_fio_m3dc1_alpha.sh.in ${CMAKE_BINARY_DIR}/fio_m3dc1_alpha_test/korc_fio_m3dc1_alpha.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/heat_orbits/korc_heat_orbits.sh.in ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh)
 
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/egyro_test)

@@ -45,7 +45,7 @@ dir_num=1
 #run_directory=['/home/21b/KORC/test/TGLF_DRR/tmp']
 #run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TGLF_DRR/TEST1']
 #run_directory=['/home/21b/KORC/test/cth/rank_1']
-run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TGLF_DRR/TEST1']
+run_directory=['/home/21b/KORC/test/fio_m3dc1_alpha/rank_1']
 
 for kk in range(0,dir_num):
 
@@ -65,8 +65,8 @@ for kk in range(0,dir_num):
         Bnorm=f['scales']['B'][0]
         tnorm=f['scales']['t'][0]
         Lnorm=f['scales']['l'][0]
-        Axisymmetric=f['fields']['Axisymmetric'][0]
         if field_model != 'M3D_C1':
+            Axisymmetric=f['fields']['Axisymmetric'][0]
             B0=f['fields']['Bo'][0]
             E0=f['fields']['Eo'][0]
             R0=f['fields']['Ro'][0]
@@ -346,7 +346,7 @@ for kk in range(0,dir_num):
 
 #%% open KORC field file
 
-useextfield=1
+useextfield=0
 
 if useextfield==1:
 
@@ -494,17 +494,18 @@ if (field_eval=='eqn'):
 else:
     rm=np.sqrt((R-R0)**2+(zz-Z0)**2)
 
-flagDecon=np.zeros(np.shape(flagCon))
-flagDecon[(flagCon<1) & (flagRE>0)]=1
 confined=np.sum(flagCon,axis=1)
-deconfined=np.sum(flagDecon,axis=1)
-
-flagTherm=np.zeros(np.shape(flagCol))
-flagTherm[flagCol<1 & (flagRE>0)]=1
-Thermal=np.sum(flagTherm,axis=1)
 Energetic=np.sum(flagCol,axis=1)
 
 if 'flagRE' in outputs_list:
+  flagDecon=np.zeros(np.shape(flagCon))
+  flagDecon[(flagCon<1) & (flagRE>0)]=1  
+  deconfined=np.sum(flagDecon,axis=1)
+    
+  flagTherm=np.zeros(np.shape(flagCol))
+  flagTherm[flagCol<1 & (flagRE>0)]=1
+  Thermal=np.sum(flagTherm,axis=1)
+    
   Total=np.sum(flagRE,axis=1)
     
   flagActive=flagRE*flagCon*flagCol
@@ -520,15 +521,15 @@ if 'flagRE' in outputs_list:
   flagSecondary[:,flagRE[-1,:]<1]=0
   Secondary=np.sum(flagSecondary,axis=1)
 
-Ipart=qe*vpll*bPHI/(2*np.pi*R*bmag)
-Ipart[flagActive==0]=0
-Itot=np.sum(Ipart,axis=1)
-Ipri=np.sum(Ipart*flagPrimary,axis=1)
-Isec=np.sum(Ipart*flagSecondary,axis=1)
+  Ipart=qe*vpll*bPHI/(2*np.pi*R*bmag)
+  Ipart[flagActive==0]=0
+  Itot=np.sum(Ipart,axis=1)
+  Ipri=np.sum(Ipart*flagPrimary,axis=1)
+  Isec=np.sum(Ipart*flagSecondary,axis=1)
 
-IPOLpart=qe*vpll*bpol/(2*np.pi*R*bmag)
-IPOLpart[flagActive==0]=0
-IPOL=np.sum(IPOLpart,axis=1)
+  IPOLpart=qe*vpll*bpol/(2*np.pi*R*bmag)
+  IPOLpart[flagActive==0]=0
+  IPOL=np.sum(IPOLpart,axis=1)
 
 
 #KE=me*c**2/qe*np.sum((g-1)*flagActive)
@@ -1073,7 +1074,7 @@ plt.rc('legend', fontsize=SMALL_SIZE)
 plt.rc('figure', titlesize=SMALL_SIZE)
 
 plot_histrm=0
-plot_histR=1
+plot_histR=0
 plot_LAC_ParamScaling=0
 plot_LAC_Escaling=0
 plot_GPUscaling=0
@@ -1097,7 +1098,7 @@ plot_histKeta=0
 plot_histK=0
 plot_histeta=0
 plot_evoCon_DiMES=0
-plot_evo1D=1
+plot_evo1D=0
 plot_fieldm=0
 plot_deconloc=0
 plot_deconloc1=0
@@ -1109,7 +1110,7 @@ plot_deconhist=0
 plot_inc_ang=0
 tmpplot=0
 plot_psi=0
-plot_histRZ_m3dc1=0
+plot_histRZ_m3dc1=1
 plotallangle_fourplot = 0
 plot_histtmp = 0
 plot_evoI = 0
@@ -1124,7 +1125,6 @@ timeind_g=0
 need_exp_data=0
 if need_exp_data==1:
     filename_ip = '/home/21b/KORC_RUNS/FROM_PERLMUTTER/TEST21/ip177031.txt'
-un_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TGLF_DRR/TEST1']
     # Downsampling option: 1 means keep all rows, 2 means take every second row, etc.
     downsample_stride = 1  
     
