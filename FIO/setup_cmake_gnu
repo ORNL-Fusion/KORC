@@ -113,17 +113,17 @@ elif [ $LMOD_SYSTEM_NAME == "perlmutter"   ]
 then
 
     module load cmake
-    module load cray-hdf5
+    #module load cray-hdf5
     
     cmake ../ -DCMAKE_BUILD_TYPE:String=$BUILD_TYPE                                          \
-	  -DCMAKE_INSTALL_PREFIX=/global/cfs/cdirs/m3236/build_M3DC1/KORC/FIO/install \
-	  -DCMAKE_PREFIX_PATH=$MPICH_DIR \
-        -DCMAKE_Fortran_FLAGS="-Mfree -Mpreprocess -r8 -fPIC -O3 -mp -Mbyteswapio" \
-        -DCMAKE_C_FLAGS="-O3 -mp"   \
-        -DCMAKE_CXX_FLAGS="-O3 -std=c++11 -mp" \
-        -DCMAKE_CXX_FLAGS_DEBUG="-g -traceback -Bdynamic -qopt-report=5 -qopt-report-phase=vec  -qopenmp" \
-        -DCMAKE_C_FLAGS_DEBUG="-g -traceback -Bdynamic -qopt-report=5 -qopt-report-phase=vec -qopenmp" \
-        -DCMAKE_Fortran_FLAGS_DEBUG="-g -Minfo=all -Minstrument -traceback -lnvhpcwrapnvtx" \
+	    -DCMAKE_INSTALL_PREFIX=/global/cfs/cdirs/m3236/build_FIO_6_2026/KORC/FIO/install \
+	    -DCMAKE_PREFIX_PATH=$MPICH_DIR \
+      -DCMAKE_Fortran_FLAGS="-malign-double -fconvert='big-endian' -fopenmp" \
+      -DCMAKE_C_FLAGS="-malign-double"  \
+      -DCMAKE_CXX_FLAGS="-malign-double" \
+      -DCMAKE_Fortran_FLAGS_DEBUG="-g3 -ffpe-trap='zero,overflow' -ffpe-summary='all'  -fbacktrace" \
+      -DCMAKE_C_FLAGS_DEBUG="-g3" \
+      -DCMAKE_CXX_FLAGS_DEBUG="-g3" \
 
 else
 # MACHINE_ID is new and unknown. Inform the user how to add support for this new machine.
