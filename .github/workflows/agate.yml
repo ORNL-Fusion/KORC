@@ -92,6 +92,11 @@ jobs:
           set +x
 
           cd ./KORC
+
+          cd .FIO
+          ./build.sh
+
+          cd ../
           ./build.sh
 
       - name: test korc
