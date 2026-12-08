@@ -20,6 +20,11 @@ target_link_libraries (xtest
 
 set_property(TARGET xtest PROPERTY LINKER_LANGUAGE Fortran)
 
+set(TEST_ENV
+  "OMP_NUM_THREADS=1"
+  "LSAN_OPTIONS=suppressions=${CMAKE_SOURCE_DIR}/test/lsan.supp"
+)
+
 configure_file(${CMAKE_SOURCE_DIR}/test/egyro/korc_egyro.sh.in ${CMAKE_BINARY_DIR}/egyro_test/korc_egyro.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/elong_trans/korc_elong_trans.sh.in ${CMAKE_BINARY_DIR}/elong_trans_test/korc_elong_trans.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/TGLF_DRR/korc_TGLF_DRR.sh.in ${CMAKE_BINARY_DIR}/TGLF_DRR_test/korc_TGLF_DRR.sh)
@@ -47,61 +52,61 @@ foreach(RANK IN ITEMS 1 2 4)
     add_test (NAME egyro_test_${RANK}
 	      COMMAND ${CMAKE_BINARY_DIR}/egyro_test/korc_egyro.sh ${RANK}
               WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-    set_tests_properties (egyro_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+    set_tests_properties (egyro_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
 
     add_test (NAME elong_trans_test_${RANK}
 	      COMMAND ${CMAKE_BINARY_DIR}/elong_trans_test/korc_elong_trans.sh ${RANK}
               WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-    set_tests_properties (elong_trans_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+    set_tests_properties (elong_trans_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
 
     add_test (NAME TGLF_DRR_test_${RANK}
 	      COMMAND ${CMAKE_BINARY_DIR}/TGLF_DRR_test/korc_TGLF_DRR.sh ${RANK}
               WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-    set_tests_properties (TGLF_DRR_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+    set_tests_properties (TGLF_DRR_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
 
     if(USE_PSPLINE)
       add_test (NAME mars_test_${RANK}
           COMMAND ${CMAKE_BINARY_DIR}/mars_test/korc_mars.sh ${RANK}
                 WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-      set_tests_properties (mars_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+      set_tests_properties (mars_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
 
       #add_test (NAME mars_EM_test_${RANK}
       #    COMMAND ${CMAKE_BINARY_DIR}/mars_EM_test/korc_mars_EM.sh ${RANK}
       #          WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-      #set_tests_properties (mars_test_EM_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+      #set_tests_properties (mars_test_EM_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
 
       add_test (NAME aorsa_test_${RANK}
       COMMAND ${CMAKE_BINARY_DIR}/aorsa_test/korc_aorsa.sh ${RANK}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-      set_tests_properties (aorsa_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+      set_tests_properties (aorsa_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
 
       add_test (NAME cth_test_${RANK}
       COMMAND ${CMAKE_BINARY_DIR}/cth_test/korc_cth.sh ${RANK}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-      set_tests_properties (cth_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+      set_tests_properties (cth_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
     endif()
 
     if(USE_FIO)
       add_test (NAME fio_m3dc1_test_${RANK}
       COMMAND ${CMAKE_BINARY_DIR}/fio_m3dc1_test/korc_fio_m3dc1.sh ${RANK}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-      set_tests_properties (fio_m3dc1_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+      set_tests_properties (fio_m3dc1_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
 
       add_test (NAME fio_m3dc1_alpha_test_${RANK}
       COMMAND ${CMAKE_BINARY_DIR}/fio_m3dc1_alpha_test/korc_fio_m3dc1_alpha.sh ${RANK}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-      set_tests_properties (fio_m3dc1_alpha_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+      set_tests_properties (fio_m3dc1_alpha_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
       
       add_test (NAME heat_orbits_test_${RANK}
       COMMAND ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh ${RANK}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-      set_tests_properties (heat_orbits_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+      set_tests_properties (heat_orbits_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
     endif()
 
     add_test (NAME unit_testing_${RANK}
               COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${RANK} ./xtest TEST_OUT
               WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-   set_tests_properties (unit_testing_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT OMP_NUM_THREADS=1)
+   set_tests_properties (unit_testing_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
   endif()
 endforeach()
 
