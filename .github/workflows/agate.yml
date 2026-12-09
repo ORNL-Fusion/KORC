@@ -93,7 +93,7 @@ jobs:
 
           cd ./KORC
 
-          cd .FIO
+          cd ./FIO
           ./build.sh
 
           cd ../
