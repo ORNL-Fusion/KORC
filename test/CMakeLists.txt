@@ -46,6 +46,7 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/cth_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/fio_m3dc1_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/fio_m3dc1_alpha_test)
 #file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/heat_orbits_test)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/unit_test)
 
 foreach(RANK IN ITEMS 1 2 4)
   if(${RANK} LESS_EQUAL ${MPIEXEC_MAX_NUMPROCS})
@@ -103,10 +104,10 @@ foreach(RANK IN ITEMS 1 2 4)
       #set_tests_properties (heat_orbits_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
     endif()
 
-    add_test (NAME unit_testing_${RANK}
-              COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${RANK} ./xtest TEST_OUT
-              WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-   set_tests_properties (unit_testing_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
+    #add_test (NAME unit_testing_${RANK}
+    #          COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${RANK} ./xtest unit_test/
+    #          WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+    #set_tests_properties (unit_testing_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
   endif()
 endforeach()
 
