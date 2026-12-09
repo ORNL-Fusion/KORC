@@ -98,10 +98,10 @@ foreach(RANK IN ITEMS 1 2 4)
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
       set_tests_properties (fio_m3dc1_alpha_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
       
-      #add_test (NAME heat_orbits_test_${RANK}
-      #COMMAND ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh ${RANK}
-      #      WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-      #set_tests_properties (heat_orbits_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
+      add_test (NAME heat_orbits_test_${RANK}
+      COMMAND ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh ${RANK}
+            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+      set_tests_properties (heat_orbits_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
     endif()
 
     #add_test (NAME unit_testing_${RANK}
