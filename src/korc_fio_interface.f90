@@ -298,14 +298,13 @@ CONTAINS
 
 
     else
-       status = fio_close_field(F%FIO_B)
-       status = fio_close_field(F%FIO_B+1)
-       status = fio_close_field(F%FIO_A)
+       if (F%FIO_B >= 0) status = fio_close_field(F%FIO_B)
+       if (F%FIO_E >= 0) status = fio_close_field(F%FIO_E)
+       if (F%FIO_A >= 0) status = fio_close_field(F%FIO_A)
 
-       status = fio_close_field(P%FIO_ne)
-       status = fio_close_field(P%FIO_te)
-       status = fio_close_field(P%FIO_ni)
-       
+       if (P%FIO_ne >= 0) status = fio_close_field(P%FIO_ne)
+       if (P%FIO_te >= 0) status = fio_close_field(P%FIO_te)
+       if (P%FIO_ni >= 0) status = fio_close_field(P%FIO_ni) 
     end if
 
     isrc=F%isrc
@@ -321,7 +320,11 @@ CONTAINS
 
     
     status = fio_get_field(isrc, FIO_MAGNETIC_FIELD, F%FIO_B)
-    status = fio_get_field(isrc, FIO_ELECTRIC_FIELD, F%FIO_E)
+    if (F%Efield) then
+       status = fio_get_field(isrc, FIO_ELECTRIC_FIELD, F%FIO_E)
+    else
+       F%FIO_E = -1
+    end if
     status = fio_get_field(isrc, FIO_VECTOR_POTENTIAL, F%FIO_A)
 
     status = fio_get_real_field_parameter(F%FIO_B, FIO_TIME, time0)
@@ -334,8 +337,9 @@ CONTAINS
        status = fio_set_int_option(FIO_TIMESLICE, F%ind_2x1t+1)
 
        status = fio_get_field(isrc, FIO_MAGNETIC_FIELD, FIO_tmp)
-       
        status = fio_get_real_field_parameter(FIO_tmp, FIO_TIME, time1)
+       status = fio_close_field(FIO_tmp)
+
        write(output_unit_write,*) 'FIO next time index',F%ind_2x1t+1
        write(output_unit_write,*) 'FIO next time',time1
 
@@ -733,7 +737,6 @@ CONTAINS
     ! 2. Close all valid field handles (0-based; -1 means unused)
     if (F%FIO_B >= 0) then
        status = fio_close_field(F%FIO_B)
-       status = fio_close_field(F%FIO_B + 1)
        F%FIO_B = -1
     end if
     if (F%FIO_E >= 0) then

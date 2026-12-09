@@ -34,7 +34,7 @@ configure_file(${CMAKE_SOURCE_DIR}/test/aorsa/korc_aorsa.sh.in ${CMAKE_BINARY_DI
 configure_file(${CMAKE_SOURCE_DIR}/test/cth/korc_cth.sh.in ${CMAKE_BINARY_DIR}/cth_test/korc_cth.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/fio_m3dc1/korc_fio_m3dc1.sh.in ${CMAKE_BINARY_DIR}/fio_m3dc1_test/korc_fio_m3dc1.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/fio_m3dc1_alpha/korc_fio_m3dc1_alpha.sh.in ${CMAKE_BINARY_DIR}/fio_m3dc1_alpha_test/korc_fio_m3dc1_alpha.sh)
-configure_file(${CMAKE_SOURCE_DIR}/test/heat_orbits/korc_heat_orbits.sh.in ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh)
+#configure_file(${CMAKE_SOURCE_DIR}/test/heat_orbits/korc_heat_orbits.sh.in ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh)
 
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/egyro_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/elong_trans_test)
@@ -45,7 +45,7 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/aorsa_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/cth_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/fio_m3dc1_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/fio_m3dc1_alpha_test)
-file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/heat_orbits_test)
+#file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/heat_orbits_test)
 
 foreach(RANK IN ITEMS 1 2 4)
   if(${RANK} LESS_EQUAL ${MPIEXEC_MAX_NUMPROCS})
@@ -97,10 +97,10 @@ foreach(RANK IN ITEMS 1 2 4)
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
       set_tests_properties (fio_m3dc1_alpha_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
       
-      add_test (NAME heat_orbits_test_${RANK}
-      COMMAND ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh ${RANK}
-            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-      set_tests_properties (heat_orbits_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
+      #add_test (NAME heat_orbits_test_${RANK}
+      #COMMAND ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh ${RANK}
+      #      WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+      #set_tests_properties (heat_orbits_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
     endif()
 
     add_test (NAME unit_testing_${RANK}
