@@ -298,14 +298,13 @@ CONTAINS
 
 
     else
-       status = fio_close_field(F%FIO_B)
-       status = fio_close_field(F%FIO_B+1)
-       status = fio_close_field(F%FIO_A)
+       if (F%FIO_B >= 0) status = fio_close_field(F%FIO_B)
+       if (F%FIO_E >= 0) status = fio_close_field(F%FIO_E)
+       if (F%FIO_A >= 0) status = fio_close_field(F%FIO_A)
 
-       status = fio_close_field(P%FIO_ne)
-       status = fio_close_field(P%FIO_te)
-       status = fio_close_field(P%FIO_ni)
-       
+       if (P%FIO_ne >= 0) status = fio_close_field(P%FIO_ne)
+       if (P%FIO_te >= 0) status = fio_close_field(P%FIO_te)
+       if (P%FIO_ni >= 0) status = fio_close_field(P%FIO_ni) 
     end if
 
     isrc=F%isrc
@@ -321,20 +320,26 @@ CONTAINS
 
     
     status = fio_get_field(isrc, FIO_MAGNETIC_FIELD, F%FIO_B)
-    status = fio_get_field(isrc, FIO_ELECTRIC_FIELD, F%FIO_E)
+    if (F%Efield) then
+       status = fio_get_field(isrc, FIO_ELECTRIC_FIELD, F%FIO_E)
+    else
+       F%FIO_E = -1
+    end if
     status = fio_get_field(isrc, FIO_VECTOR_POTENTIAL, F%FIO_A)
 
     status = fio_get_real_field_parameter(F%FIO_B, FIO_TIME, time0)
 
     write(output_unit_write,*) 'FIO present time index',F%ind_2x1t
     write(output_unit_write,*) 'FIO present time',time0
+    flush(output_unit_write)
 
     if (F%ReInterp_2x1t) then
        status = fio_set_int_option(FIO_TIMESLICE, F%ind_2x1t+1)
 
        status = fio_get_field(isrc, FIO_MAGNETIC_FIELD, FIO_tmp)
-       
        status = fio_get_real_field_parameter(FIO_tmp, FIO_TIME, time1)
+       status = fio_close_field(FIO_tmp)
+
        write(output_unit_write,*) 'FIO next time index',F%ind_2x1t+1
        write(output_unit_write,*) 'FIO next time',time1
 
@@ -710,39 +715,69 @@ CONTAINS
        
   END SUBROUTINE initialize_m3d_c1_imp
 
-  SUBROUTINE finalize_fio(params, F, P)
-    TYPE(KORC_PARAMS), INTENT(IN)           :: params
+  SUBROUTINE finalize_fio(spp, params, F, P)
+    TYPE(SPECIES), DIMENSION(:), INTENT(INOUT) :: spp
+    TYPE(KORC_PARAMS), INTENT(IN)              :: params
     TYPE(FIELDS), INTENT(INOUT)                :: F
     TYPE(PROFILES), INTENT(INOUT)              :: P
     INTEGER                                    :: status
-    INTEGER                                    :: ii
+    INTEGER                                    :: ii, pp
 
-    status = fio_close_field(F%FIO_B)
-    status = fio_close_field(F%FIO_B+1)
-    if (F%FIO_A.gt.0) then
-       status = fio_close_field(F%FIO_A)
-    endif
-       
-    status = fio_close_field(P%FIO_ne)
-    if (P%FIO_te.gt.0) then
-       status = fio_close_field(P%FIO_te)
-    endif
-    if (P%FIO_ni.gt.0) then
-       status = fio_close_field(P%FIO_ni)
-    endif
-       
-    if (params%collisions) then
-       do ii=1,params%num_impurity_species
-          status = fio_close_field(P%FIO_nimp(ii))
+    ! 1. Deallocate per-particle search hints while F%isrc is still open
+    if (F%isrc >= 0) then
+       do ii = 1, params%num_species
+          if (allocated(spp(ii)%vars%hint)) then
+             do pp = 1, spp(ii)%ppp
+                status = fio_deallocate_search_hint(F%isrc, spp(ii)%vars%hint(pp))
+             end do
+          end if
        end do
     end if
 
-    if (F%isrc /= 0) then
-      status=fio_close_source(F%isrc)
-      F%isrc=0
-    endif
-    
-  end SUBROUTINE FINALIZE_FIO
+    ! 2. Close all valid field handles (0-based; -1 means unused)
+    if (F%FIO_B >= 0) then
+       status = fio_close_field(F%FIO_B)
+       F%FIO_B = -1
+    end if
+    if (F%FIO_E >= 0) then
+       status = fio_close_field(F%FIO_E)
+       F%FIO_E = -1
+    end if
+    if (F%FIO_A >= 0) then
+       status = fio_close_field(F%FIO_A)
+       F%FIO_A = -1
+    end if
+
+    ! 3. Close all valid profile handles
+    if (P%FIO_ne >= 0) then
+       status = fio_close_field(P%FIO_ne)
+       P%FIO_ne = -1
+    end if
+    if (P%FIO_te >= 0) then
+       status = fio_close_field(P%FIO_te)
+       P%FIO_te = -1
+    end if
+    if (P%FIO_ni >= 0) then
+       status = fio_close_field(P%FIO_ni)
+       P%FIO_ni = -1
+    end if
+
+    if (params%collisions .and. allocated(P%FIO_nimp)) then
+       do ii = 1, params%num_impurity_species
+          if (P%FIO_nimp(ii) >= 0) then
+             status = fio_close_field(P%FIO_nimp(ii))
+             P%FIO_nimp(ii) = -1
+          end if
+       end do
+    end if
+
+    ! 4. Close FIO source last
+    if (F%isrc >= 0) then
+       status = fio_close_source(F%isrc)
+       F%isrc = -1
+    end if
+
+  END SUBROUTINE finalize_fio
 
   
   FUNCTION FIO_MAKE_SPECIES(m, p, e)

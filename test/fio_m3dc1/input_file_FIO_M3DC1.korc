@@ -124,7 +124,7 @@
   num_impurity_species = 0
   Te_mult = 1.e3 
     ! Background electron temperature in eV
-  ne_mult = 1.E120 
+  ne_mult = 1.E20 
     ! Background electron density in 1/m^3
   Zo_mult = 10.0 
     ! Full nuclear charge of each impurity: Z=1 for D, Z=10 for Ne, Z=18 for Ar

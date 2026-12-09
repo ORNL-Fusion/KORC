@@ -2697,11 +2697,11 @@ subroutine adv_FOfio_top(params,F,P,spp,random)
 
        !$OMP PARALLEL DO default(none) &
        !$OMP& FIRSTPRIVATE(a,m_cache,q_cache,epsilon0,pchunk) &
-       !$OMP& shared(params,ii,spp,P,F) &
+       !$OMP& shared(params,ii,spp,P,F,random) &
        !$OMP& PRIVATE(pp,tt,Bmag,cc,X_X,X_Y,X_Z,V_X,V_Y,V_Z,B_X,B_Y,B_Z, &
        !$OMP& E_X,E_Y,E_Z,b_unit_X,b_unit_Y,b_unit_Z,v,vpar,vperp,tmp, &
        !$OMP& cross_X,cross_Y,cross_Z,vec_X,vec_Y,vec_Z,g, &
-       !$OMP& Y_R,Y_PHI,Y_Z,flagCon,flagCol,PSIp,hint,random)
+       !$OMP& Y_R,Y_PHI,Y_Z,flagCon,flagCol,PSIp,hint)
        do pp=1_idef,spp(ii)%ppp,pchunk
 
           !$OMP SIMD
@@ -7381,11 +7381,11 @@ subroutine adv_GCinterp_fio_top(params,spp,P,F,random)
 
        !$OMP PARALLEL DO default(none) &
        !$OMP& FIRSTPRIVATE(q_cache,m_cache,pchunk) &
-       !$OMP& SHARED(params,ii,spp,P,F) &
+       !$OMP& SHARED(params,ii,spp,P,F,random) &
        !$OMP& PRIVATE(pp,tt,Bmag,cc,Y_R,Y_PHI,Y_Z,V_PLL,V_MU,B_R,B_PHI,B_Z, &
        !$OMP& flagCon,flagCol,E_PHI,PSIp,curlb_R,curlb_PHI,curlb_Z, &
        !$OMP& gradB_R,gradB_PHI,gradB_Z,ne,nimp,Te,Zeff,ni,E_R,E_Z,hint, &
-       !$OMP& thread_num,random)
+       !$OMP& thread_num)
 
        do pp=1_idef,spp(ii)%ppp,pchunk
 

@@ -847,7 +847,7 @@ end if
 #ifdef FIO
   if (TRIM(params%field_model) .eq. 'M3D_C1'.or. &
       TRIM(params%field_model) .eq. 'NIMROD') then
-     call finalize_FIO(params,F,P)
+     call finalize_FIO(spp,params,F,P)
   end if
 #endif FIO
 
