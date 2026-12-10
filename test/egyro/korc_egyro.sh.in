@@ -13,6 +13,6 @@ if [ ! -d $OUT_DIR ]; then
 fi
 
 #assumes binary directory ../KORC/build/bin was added to path
-${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ./xkorc $INPUT_FILE $OUT_DIR/
+${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ${TEST_WRAPPER} ./xkorc $INPUT_FILE $OUT_DIR/
 
 h5diff -r -p 0.000008 $OUT_DIR/file_0.h5 ${CMAKE_SOURCE_DIR}/test/egyro/file_0.h5

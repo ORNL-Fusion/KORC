@@ -15,7 +15,7 @@ fi
 echo "Running in: $(pwd)"
 echo "Input file: $INPUT_FILE"
 
-${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ./xkorc $INPUT_FILE $OUT_DIR/
+${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ${TEST_WRAPPER} ./xkorc $INPUT_FILE $OUT_DIR/
 
 for i in $(seq 0 $(($1-1)));
 do

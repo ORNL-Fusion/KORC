@@ -7,21 +7,20 @@ INPUT_FILE="${CMAKE_SOURCE_DIR}/test/heat_orbits/input_file_heat_orbits_n$1.korc
 #define output directory
 OUT_DIR="heat_orbits_test/rank_$1"
 
-#check that output directory doesn't exist so bash doesn't complain
-if [ ! -d $OUT_DIR ]; then
-  mkdir -p $OUT_DIR
-fi
-if [ ! -f C1.h5 ]; then
-  ln -s ${CMAKE_SOURCE_DIR}/test/heat_orbits/C1.h5 C1.h5
-  ln -s ${CMAKE_SOURCE_DIR}/test/heat_orbits/equilibrium.h5 equilibrium.h5
-  ln -s ${CMAKE_SOURCE_DIR}/test/heat_orbits/time_000.h5 time_000.h5
-  ln -s ${CMAKE_SOURCE_DIR}/test/heat_orbits/time_001.h5 time_001.h5
-fi
-if [ ! -f $OUT_DIR/restart_file.h5 ]; then
-  ln -s ${CMAKE_SOURCE_DIR}/test/heat_orbits/restart_file_n$1.h5 $OUT_DIR/restart_file.h5
-fi
+mkdir -p "$OUT_DIR"
 
-${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ./xkorc $INPUT_FILE $OUT_DIR/
+# Only create shared symlinks if missing, or link them inside $OUT_DIR
+for f in C1.h5 equilibrium.h5 time_000.h5 time_001.h5; do
+  if [ ! -L "$f" ]; then
+    ln -sf "${CMAKE_SOURCE_DIR}/test/heat_orbits/$f" "$f"
+  fi
+done
+
+rm -f "$OUT_DIR/restart_file.h5"
+cp -f "${CMAKE_SOURCE_DIR}/test/heat_orbits/restart_file_n$1.h5" "$OUT_DIR/restart_file.h5"
+sync "$OUT_DIR/restart_file.h5" 2>/dev/null || true
+
+${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ${TEST_WRAPPER} ./xkorc $INPUT_FILE $OUT_DIR/
 
 for i in $(seq 0 $(($1-1)));
 do
