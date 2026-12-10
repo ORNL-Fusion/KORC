@@ -18,7 +18,7 @@ if [ ! -f C1.h5 ]; then
   ln -s ${CMAKE_SOURCE_DIR}/test/fio_m3dc1_alpha/restart_file.h5 restart_file.h5
 fi
 
-${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ./xkorc $INPUT_FILE $OUT_DIR/
+${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ${TEST_WRAPPER} ./xkorc $INPUT_FILE $OUT_DIR/
 
 for i in $(seq 0 $(($1-1)));
 do

@@ -22,8 +22,14 @@ set_property(TARGET xtest PROPERTY LINKER_LANGUAGE Fortran)
 
 set(TEST_ENV
   "OMP_NUM_THREADS=1"
+  "HDF5_USE_FILE_LOCKING=FALSE"
   "LSAN_OPTIONS=suppressions=${CMAKE_SOURCE_DIR}/test/lsan.supp"
 )
+
+set(TEST_WRAPPER "")
+if(SANITIZE_ADDRESS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  set(TEST_WRAPPER "setarch ${CMAKE_SYSTEM_PROCESSOR} -R")
+endif()
 
 configure_file(${CMAKE_SOURCE_DIR}/test/egyro/korc_egyro.sh.in ${CMAKE_BINARY_DIR}/egyro_test/korc_egyro.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/elong_trans/korc_elong_trans.sh.in ${CMAKE_BINARY_DIR}/elong_trans_test/korc_elong_trans.sh)
@@ -34,7 +40,7 @@ configure_file(${CMAKE_SOURCE_DIR}/test/aorsa/korc_aorsa.sh.in ${CMAKE_BINARY_DI
 configure_file(${CMAKE_SOURCE_DIR}/test/cth/korc_cth.sh.in ${CMAKE_BINARY_DIR}/cth_test/korc_cth.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/fio_m3dc1/korc_fio_m3dc1.sh.in ${CMAKE_BINARY_DIR}/fio_m3dc1_test/korc_fio_m3dc1.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/fio_m3dc1_alpha/korc_fio_m3dc1_alpha.sh.in ${CMAKE_BINARY_DIR}/fio_m3dc1_alpha_test/korc_fio_m3dc1_alpha.sh)
-#configure_file(${CMAKE_SOURCE_DIR}/test/heat_orbits/korc_heat_orbits.sh.in ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh)
+configure_file(${CMAKE_SOURCE_DIR}/test/heat_orbits/korc_heat_orbits.sh.in ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh)
 
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/egyro_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/elong_trans_test)
@@ -45,7 +51,7 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/aorsa_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/cth_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/fio_m3dc1_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/fio_m3dc1_alpha_test)
-#file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/heat_orbits_test)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/heat_orbits_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/unit_test)
 
 foreach(RANK IN ITEMS 1 2 4)
