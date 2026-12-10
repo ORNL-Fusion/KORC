@@ -7,10 +7,6 @@ rm -rf install build
 mkdir install build
 cd build
 
-export CC=/usr/bin/gcc-11
-export CXX=/usr/bin/g++-11
-export FC=/usr/bin/gfortran-11
-
 if command -v spack >/dev/null 2>&1; then
   HDF5_DIR=$(spack location -i hdf5)
 else
