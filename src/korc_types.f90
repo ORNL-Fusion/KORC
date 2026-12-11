@@ -787,6 +787,7 @@ module korc_types
      INTEGER :: FlatWall
      REAL(rp) :: RZwall
      INTEGER :: field_period
+     REAL(rp) :: Zxpt
 
   END TYPE FIELDS
 
