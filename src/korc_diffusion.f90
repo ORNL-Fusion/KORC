@@ -28,10 +28,11 @@ module korc_diffusion
     LOGICAL, INTENT(IN)  :: init
     INTEGER(ip) 			:: iterations
     REAL(rp) 				:: E,v,vpll
-    REAL(rp) 				:: Tau
-    REAL(rp), DIMENSION(2) 		:: nu
+    REAL(rp) 				:: Tau, Tau_k
+    REAL(rp), DIMENSION(2) 		:: nu, nu_k
     REAL(rp) 				:: num_diffusion_in_simulation
     REAL(rp) :: q,Lc,DRR,dDRR,mu
+    INTEGER  :: kk
 
 
     if (params%diffusion) then
@@ -39,17 +40,30 @@ module korc_diffusion
       v = SQRT(1.0_rp - (1./E)**2)
       vpll=v*cos(C_PI*spp(1)%etao/180.)
 
-      q=F%AB%qo*(1+(F%AB%mu_turb/F%AB%lambda)**2)
-      Lc=C_PI*F%Ro*q
+      Tau = huge(1.0_rp)
+      nu  = 0.0_rp
 
-      DRR=abs(vpll)*Lc*F%AB%A_turb
-      dDRR=abs(vpll)*(C_PI*F%Ro*F%AB%qo*2*F%AB%mu_turb/F%AB%lambda**2*F%AB%A_turb)
+      do kk=1,F%AB%n_gaussians_turb
+        if (F%AB%A_turb(kk).le.0.0_rp) cycle
 
-      mu=dDRR+DRR/F%AB%mu_turb
+        q=F%AB%qo*(1+(F%AB%mu_turb(kk)/F%AB%lambda)**2)
+        Lc=C_PI*F%Ro*q
 
-      nu=(/mu/F%AB%mu_turb,2*DRR/F%AB%mu_turb**2/)
+        DRR=abs(vpll)*Lc*F%AB%A_turb(kk)
+        dDRR=abs(vpll)*(C_PI*F%Ro*F%AB%qo*2*F%AB%mu_turb(kk)/ &
+          F%AB%lambda**2*F%AB%A_turb(kk))
 
-      Tau = MINVAL( 1.0_rp/nu )
+        mu=dDRR+DRR/F%AB%mu_turb(kk)
+
+        nu_k=(/mu/F%AB%mu_turb(kk),2*DRR/F%AB%mu_turb(kk)**2/)
+        Tau_k = MINVAL( 1.0_rp/nu_k )
+
+        if (Tau_k.lt.Tau) then
+          Tau = Tau_k
+          nu  = nu_k
+        end if
+      end do
+      if (Tau.ge.huge(1.0_rp)) call korc_abort(13)
 
       params%diff_subcycling_iterations = ceiling(0.05*Tau/params%dt,ip)
 
@@ -108,8 +122,9 @@ module korc_diffusion
     REAL(rp), DIMENSION(params%pchunk) :: q,Lc,dLc,g_r,ballooning
     REAL(rp), DIMENSION(params%pchunk) :: dBr_norm_squared,ddBr_norm_squared
     REAL(rp), DIMENSION(params%pchunk) :: DRR,dDRR
-    integer :: cc,pchunk
+    integer :: cc,pchunk, kk
     INTEGER(is), INTENT(INOUT), DIMENSION(params%pchunk) ::flagCon
+    REAL(rp) :: gk,dg
 
     pchunk=params%pchunk
 
@@ -145,10 +160,18 @@ module korc_diffusion
         Lc(cc) = C_PI*F%AB%Ro*q(cc)
         dLc(cc) = C_PI*F%AB%Ro*F%AB%qo*2*T_R(cc)/F%AB%lambda**2
 
-        g_r(cc) = F%AB%A_turb * exp(-0.5 * ((T_R(cc) - F%AB%mu_turb)/F%AB%sigma_turb)**2)
+        g_r(cc) = 0.0_rp
+        dg = 0.0_rp
+        do kk=1,F%AB%n_gaussians_turb
+          gk = F%AB%A_turb(kk) * &
+            exp(-0.5 * ((T_R(cc) - F%AB%mu_turb(kk))/F%AB%sigma_turb(kk))**2)
+          g_r(cc) = g_r(cc) + gk
+          dg = dg - gk*(T_R(cc) - F%AB%mu_turb(kk))/F%AB%sigma_turb(kk)**2
+        end do
+
         ballooning(cc) = 0.25 * (1.0 + cos(T_T(cc)))**2
         dBr_norm_squared(cc)=g_r(cc)*ballooning(cc)
-        ddBr_norm_squared(cc)=dBr_norm_squared(cc)*(-(T_R(cc) - F%AB%mu_turb)/F%AB%sigma_turb**2)
+        ddBr_norm_squared(cc)=dg*ballooning(cc)
 
         DRR(cc)=abs(vm(cc)*xi(cc))*Lc(cc)*dBr_norm_squared(cc)
         dDRR(cc)=abs(vm(cc)*xi(cc))*(Lc(cc)*ddBr_norm_squared(cc) + &

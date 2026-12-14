@@ -92,7 +92,9 @@ subroutine analytical_fields(F,Y,E,B,flag,psip,params)
    !! Particle species iterator.
    LOGICAL  :: perturb,turbulence
    REAL(rp)      :: R0,ar,sigma_mn,eps_mn,m,n,Bp_temp,Br_temp,a3,a2,a1,a0
-   REAL(rp) :: A_turb,ballooning,dBr_norm_squared,g_r,mu_turb,sigma_turb
+   REAL(rp) :: ballooning,dBr_norm_squared,g_r
+   INTEGER  :: kk
+
 
 
   if (size(Y,1).eq.1) then
@@ -108,9 +110,7 @@ subroutine analytical_fields(F,Y,E,B,flag,psip,params)
 
    perturb=F%AB%perturb
    turbulence=F%AB%turbulence
-   A_turb=F%AB%A_turb
-   mu_turb=F%AB%mu_turb
-   sigma_turb=F%AB%sigma_turb
+   
    R0=F%AB%Ro
    ar=F%AB%a
    kappa=F%AB%kappa
@@ -154,8 +154,12 @@ subroutine analytical_fields(F,Y,E,B,flag,psip,params)
         end if
 
         if (turbulence) then
-          g_r = A_turb * exp(-0.5 * ((Y(pp,1) - mu_turb)/sigma_turb)**2)
-          ballooning = 0.25 * (1.0 + cos(Y(pp,2)))**2
+          g_r = 0._rp
+          do kk=1,F%AB%n_gaussians_turb
+            g_r = g_r + F%AB%A_turb(kk)* &
+              exp(-0.5_rp*((Y(pp,1)-F%AB%mu_turb(kk))/F%AB%sigma_turb(kk))**2)
+          end do
+          ballooning = 0.25_rp * (1.0_rp + cos(Y(pp,2)))**2
           dBr_norm_squared=g_r*ballooning
 
           Br = Br + sqrt(dBr_norm_squared)
@@ -214,8 +218,9 @@ subroutine analytical_fields_p(params,pchunk,F,X_X,X_Y,X_Z, &
    INTEGER                                      :: cc
    !! Particle chunk iterator.
    REAL(rp) :: Er0,rrmn,sigmaamn,Br_temp,Bp_temp,m,n,a3,a2,a1,a0
-   REAL(rp) :: A_turb,mu_turb,sigma_turb,dBr_norm_squared,g_r,ballooning
+   REAL(rp) :: dBr_norm_squared,g_r,ballooning
    LOGICAL  :: perturb,turbulence
+   INTEGER  :: kk
 
    B0=F%Bo
    E0=F%Eo
@@ -233,9 +238,6 @@ subroutine analytical_fields_p(params,pchunk,F,X_X,X_Y,X_Z, &
    sigmaamn=F%AB%sigmamn
    perturb=F%AB%perturb
    turbulence=F%AB%turbulence
-   A_turb=F%AB%A_turb
-   mu_turb=F%AB%mu_turb
-   sigma_turb=F%AB%sigma_turb
 
    m=2.
    n=1.
@@ -282,8 +284,12 @@ subroutine analytical_fields_p(params,pchunk,F,X_X,X_Y,X_Z, &
       end if
 
       if (turbulence) then
-        g_r = A_turb * exp(-0.5 * ((T_R(cc) - mu_turb)/sigma_turb)**2)
-        ballooning = 0.25 * (1.0 + cos(T_T(cc)))**2
+        g_r = 0._rp
+        do kk=1,F%AB%n_gaussians_turb
+          g_r = g_r + F%AB%A_turb(kk)* &
+            exp(-0.5_rp*((T_R(cc)-F%AB%mu_turb(kk))/F%AB%sigma_turb(kk))**2)
+        end do
+        ballooning = 0.25_rp * (1.0_rp + cos(T_T(cc)))**2
         dBr_norm_squared=g_r*ballooning
 
         Br(cc) = Br(cc) + sqrt(dBr_norm_squared)
@@ -1556,9 +1562,13 @@ subroutine initialize_fields(params,F)
       F%AB%sigma_mn = sigma_mn
       F%AB%kappa = kappa
       F%AB%turbulence = turbulence
-      F%AB%A_turb = A_turb
-      F%AB%mu_turb = mu_turb
-      F%AB%sigma_turb = sigma_turb
+      F%AB%n_gaussians_turb = min(max(n_gaussians_turb,1),MAX_TURB)
+      allocate(F%AB%A_turb(F%AB%n_gaussians_turb), &
+              F%AB%mu_turb(F%AB%n_gaussians_turb), &
+              F%AB%sigma_turb(F%AB%n_gaussians_turb))
+      F%AB%A_turb     = A_turb(1:F%AB%n_gaussians_turb)
+      F%AB%mu_turb    = mu_turb(1:F%AB%n_gaussians_turb)
+      F%AB%sigma_turb = sigma_turb(1:F%AB%n_gaussians_turb)
 
       F%res_double=res_double
 
@@ -2688,5 +2698,9 @@ end subroutine initialize_fields
 
     if (ALLOCATED(F%LCFS2D)) DEALLOCATE(F%LCFS2D)
     if (ALLOCATED(F%LCFS3D)) DEALLOCATE(F%LCFS3D)
+
+    if (ALLOCATED(F%AB%A_turb)) DEALLOCATE(F%AB%A_turb)
+    if (ALLOCATED(F%AB%mu_turb)) DEALLOCATE(F%AB%mu_turb)
+    if (ALLOCATED(F%AB%sigma_turb)) DEALLOCATE(F%AB%sigma_turb)
   end subroutine DEALLOCATE_FIELDS_ARRAYS
 end module korc_fields

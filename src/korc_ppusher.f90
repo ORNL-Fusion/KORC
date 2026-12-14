@@ -713,9 +713,9 @@ subroutine FO_init_eqn_ACC(params,F,spp,output,step)
     sigma_mn = F%AB%sigma_mn
     perturb=F%AB%perturb
     turbulence=F%AB%turbulence
-    A_turb=F%AB%A_turb
-    mu_turb=F%AB%mu_turb
-    sigma_turb=F%AB%sigma_turb
+    A_turb=F%AB%A_turb(1)
+    mu_turb=F%AB%mu_turb(1)
+    sigma_turb=F%AB%sigma_turb(1) ! TODO: come back to fix ACC things
     cpp_len=params%cpp%length
     cpp_B=params%cpp%Bo
 
@@ -2224,9 +2224,9 @@ subroutine adv_FOeqn_top_ACC(params,random,F,P,spp)
     perturb=F%AB%perturb
     turbulence=F%AB%turbulence
     diffusion=params%diffusion
-    A_turb=F%AB%A_turb
-    mu_turb=F%AB%mu_turb
-    sigma_turb=F%AB%sigma_turb
+    A_turb=F%AB%A_turb(1)
+    mu_turb=F%AB%mu_turb(1)
+    sigma_turb=F%AB%sigma_turb(1) ! TODO: come back to fix ACC things
     cpp_len=params%cpp%length
     cpp_B=params%cpp%Bo
     kappa=F%AB%kappa
