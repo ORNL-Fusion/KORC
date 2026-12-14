@@ -3332,45 +3332,44 @@ subroutine interp_FOfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_X,B_Y,B_Z, &
 end subroutine interp_FOfields_p
 
 subroutine interp_FO3Dfields_p(pchunk,F,Y_R,Y_PHI,Y_Z,B_X,B_Y,B_Z, &
-   E_X,E_Y,E_Z,flag_cache)
-   INTEGER, INTENT(IN)  :: pchunk
-   TYPE(FIELDS), INTENT(IN)                               :: F
-   REAL(rp),DIMENSION(pchunk),INTENT(IN)   :: Y_R,Y_PHI,Y_Z
-   REAL(rp),DIMENSION(pchunk),INTENT(OUT)   :: B_X,B_Y,B_Z
-   REAL(rp),DIMENSION(pchunk)   :: B_R,B_PHI
-   REAL(rp),DIMENSION(pchunk),INTENT(OUT)   :: E_X,E_Y,E_Z
-   REAL(rp),DIMENSION(pchunk)   :: E_R,E_PHI
-   REAL(rp),DIMENSION(pchunk)   :: cP,sP
-   !  INTEGER(ip) :: ezerr
-   INTEGER                                      :: cc
-   !! Particle chunk iterator.
-   INTEGER(is),DIMENSION(pchunk),INTENT(INOUT)   :: flag_cache
-   INTEGER,DIMENSION(pchunk) :: period
-   REAL(rp) :: period_arc
+  E_X,E_Y,E_Z,flag_cache)
+  INTEGER, INTENT(IN)  :: pchunk
+  TYPE(FIELDS), INTENT(IN)                               :: F
+  REAL(rp),DIMENSION(pchunk),INTENT(IN)   :: Y_R,Y_PHI,Y_Z
+  REAL(rp),DIMENSION(pchunk),INTENT(OUT)   :: B_X,B_Y,B_Z
+  REAL(rp),DIMENSION(pchunk)   :: B_R,B_PHI
+  REAL(rp),DIMENSION(pchunk),INTENT(OUT)   :: E_X,E_Y,E_Z
+  REAL(rp),DIMENSION(pchunk)   :: E_R,E_PHI
+  REAL(rp),DIMENSION(pchunk)   :: cP,sP
+  !  INTEGER(ip) :: ezerr
+  INTEGER                                      :: cc
+  !! Particle chunk iterator.
+  INTEGER(is),DIMENSION(pchunk),INTENT(INOUT)   :: flag_cache
+  INTEGER,DIMENSION(pchunk) :: period
+  REAL(rp) :: period_arc
 
-   call check_if_in_fields_domain_p(pchunk,F,Y_R,Y_PHI,Y_Z,flag_cache)
+  period_arc=2*C_PI/F%field_period
+  period=floor(Y_PHI/period_arc)
 
-   period_arc=2*C_PI/F%field_period
+  call check_if_in_fields_domain_p(pchunk,F,Y_R,Y_PHI-period*period_arc,Y_Z,flag_cache)
 
-   do cc=1_idef,pchunk
+  do cc=1_idef,pchunk
 
-      period(cc)=floor(Y_PHI(cc)/period_arc)
+    call EZspline_interp3_FOvars(bfield_3d%R,bfield_3d%PHI,bfield_3d%Z,efield_3d%R, &
+          efield_3d%PHI,efield_3d%Z,Y_R(cc),Y_PHI(cc)-period(cc)*period_arc,Y_Z(cc),B_R(cc),B_PHI(cc),B_Z(cc), &
+          E_R(cc),E_PHI(cc),E_Z(cc),ezerr)
+    call EZspline_error(ezerr)
 
-      call EZspline_interp3_FOvars(bfield_3d%R,bfield_3d%PHI,bfield_3d%Z,efield_3d%R, &
-            efield_3d%PHI,efield_3d%Z,Y_R(cc),Y_PHI(cc)-period(cc)*period_arc,Y_Z(cc),B_R(cc),B_PHI(cc),B_Z(cc), &
-            E_R(cc),E_PHI(cc),E_Z(cc),ezerr)
-      call EZspline_error(ezerr)
+    cP(cc)=cos(Y_PHI(cc))
+    sP(cc)=sin(Y_PHI(cc))
 
-      cP(cc)=cos(Y_PHI(cc))
-      sP(cc)=sin(Y_PHI(cc))
+    B_X(cc) = B_R(cc)*cP(cc) - B_PHI(cc)*sP(cc)
+    B_Y(cc) = B_R(cc)*sP(cc) + B_PHI(cc)*cP(cc)
 
-      B_X(cc) = B_R(cc)*cP(cc) - B_PHI(cc)*sP(cc)
-      B_Y(cc) = B_R(cc)*sP(cc) + B_PHI(cc)*cP(cc)
+    E_X(cc) = E_R(cc)*cP(cc) - E_PHI(cc)*sP(cc)
+    E_Y(cc) = E_R(cc)*sP(cc) + E_PHI(cc)*cP(cc)
 
-      E_X(cc) = E_R(cc)*cP(cc) - E_PHI(cc)*sP(cc)
-      E_Y(cc) = E_R(cc)*sP(cc) + E_PHI(cc)*cP(cc)
-
-   end do
+  end do
 
    !write(6,*) 'B_R',B_R
    !write(6,*) 'B_PHI',B_PHI
@@ -6489,12 +6488,12 @@ subroutine get_fio_magnetic_fields(prtcls, F, params)
                 prtcls%te(pp) = 0
              end if
 
-             status = fio_eval_field(P%FIO_zeff, x(1), &
-                  prtcls%Zeff(pp),prtcls%hint(pp))
+             !status = fio_eval_field(P%FIO_zeff, x(1), &
+             !     prtcls%Zeff(pp),prtcls%hint(pp))
 
-             if (status .eq. FIO_NO_DATA) then
+             !if (status .eq. FIO_NO_DATA) then
                 prtcls%Zeff(pp) = 1
-             end if
+             !end if
           end if
        end do
        !$OMP END PARALLEL DO
@@ -6532,12 +6531,12 @@ subroutine get_fio_magnetic_fields(prtcls, F, params)
                 prtcls%te(pp) = 0
              end if
 
-             status = fio_eval_field(P%FIO_zeff, x(1), &
-                  prtcls%Zeff(pp),prtcls%hint(pp))
+             !status = fio_eval_field(P%FIO_zeff, x(1), &
+             !     prtcls%Zeff(pp),prtcls%hint(pp))
 
-             if (status .eq. FIO_NO_DATA) then
+             !if (status .eq. FIO_NO_DATA) then
                 prtcls%Zeff(pp) = 1
-             end if
+             !end if
           end if
        end do
        !$OMP END PARALLEL DO

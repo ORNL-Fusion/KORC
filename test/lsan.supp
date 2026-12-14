@@ -1,0 +1,4 @@
+leak:libpmix.so
+leak:libmpi.so
+leak:libopen-pal.so
+leak:__vasprintf_internal

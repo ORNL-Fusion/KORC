@@ -352,8 +352,8 @@ contains
        do i=1,cparams_ms%num_impurity_species
           cparams_ms%Zj(i) = real(i)-1._rp
           cparams_ms%Zo(i) = Zo_mult(1)
+          cparams_ms%nz(1) = nz_mult(1)
        end do
-       cparams_ms%nz(1) = nz_mult(1)
 
        params%Zj=cparams_ms%Zj
     elseif (params%profile_model(10:10).eq.'H') then

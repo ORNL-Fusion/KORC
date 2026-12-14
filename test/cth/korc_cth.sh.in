@@ -15,7 +15,7 @@ if [ ! -f CTH_22021641_1.62_0.vmec.h5 ]; then
   ln -s ${CMAKE_SOURCE_DIR}/test/cth/CTH_22021641_1.62_0.vmec.h5 CTH_22021641_1.62_0.vmec.h5
 fi
 
-${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ./xkorc $INPUT_FILE $OUT_DIR/
+${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ${TEST_WRAPPER} ./xkorc $INPUT_FILE $OUT_DIR/
 
 for i in $(seq 0 $(($1-1)));
 do
