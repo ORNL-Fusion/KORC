@@ -614,8 +614,11 @@ module korc_types
      !! mode location rmn
      REAL(rp)			:: sigmamn
      !! mode width sigmamn
-     REAL(rp) :: kappa,A_turb,mu_turb,sigma_turb
+     REAL(rp) :: kappa
      !! elongation parameter
+     INTEGER :: n_gaussians_turb
+     REAL(rp), DIMENSION(:), ALLOCATABLE :: A_turb,mu_turb,sigma_turb
+     !! turbulence gaussian mode paramters
   END TYPE A_FIELD
 
   TYPE, PRIVATE :: MESH
