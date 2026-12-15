@@ -51,11 +51,12 @@ module korc_diffusion
 
         DRR=abs(vpll)*Lc*F%AB%A_turb(kk)
         dDRR=abs(vpll)*(C_PI*F%AB%Ro*F%AB%qo*2*F%AB%mu_turb(kk)/ &
-          F%AB%lambda**2*F%AB%A_turb(kk))
+          F%AB%lambda**2*F%AB%A_turb(kk)) + 0.6065_rp * DRR / F%AB%sigma_turb(kk)
 
-        mu=dDRR+DRR/F%AB%mu_turb(kk)
+        mu=dDRR+DRR/MAX(F%AB%mu_turb(kk), F%AB%sigma_turb(kk))
 
-        nu_k=(/mu/F%AB%mu_turb(kk),2*DRR/F%AB%mu_turb(kk)**2/)
+        nu_k=(/mu/MIN(F%AB%mu_turb(kk), F%AB%sigma_turb(kk)), &
+          2*DRR/(MIN(F%AB%mu_turb(kk), F%AB%sigma_turb(kk))**2)/)
         Tau_k = MINVAL( 1.0_rp/nu_k )
 
         if (Tau_k.lt.Tau) then
