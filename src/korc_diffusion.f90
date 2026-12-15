@@ -47,10 +47,10 @@ module korc_diffusion
         if (F%AB%A_turb(kk).le.0.0_rp) cycle
 
         q=F%AB%qo*(1+(F%AB%mu_turb(kk)/F%AB%lambda)**2)
-        Lc=C_PI*F%Ro*q
+        Lc=C_PI*F%AB%Ro*q
 
         DRR=abs(vpll)*Lc*F%AB%A_turb(kk)
-        dDRR=abs(vpll)*(C_PI*F%Ro*F%AB%qo*2*F%AB%mu_turb(kk)/ &
+        dDRR=abs(vpll)*(C_PI*F%AB%Ro*F%AB%qo*2*F%AB%mu_turb(kk)/ &
           F%AB%lambda**2*F%AB%A_turb(kk))
 
         mu=dDRR+DRR/F%AB%mu_turb(kk)
