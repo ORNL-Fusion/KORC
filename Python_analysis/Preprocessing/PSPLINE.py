@@ -23,7 +23,7 @@ tnorm=2.40399510841569e-12
 #%% open EFIT
 
 #filename='/home/21b/ExperimentalInputs/ARC/MARS/42533M20_geqdsk_t=1.631'
-filename='/home/21b/KORC/test/d3d_sol_wall/g131041.2403'
+filename='/home/21b/KORC/test/iter_sol_wall/g131041.2403'
 
 geq = EFITutils.geq(filename)
 geq.setup_bfield()
@@ -425,6 +425,7 @@ if q_debug==1:
     ax.contourf(RRm,ZZm,BPHItmp)
     
 
+print_points=0
 if print_points==1:
     
     BRminterp=sci.interpolate.RegularGridInterpolator((RRm[:,0],ZZm[0,:]),BRm,method='cubic',bounds_error=False, fill_value=None)
@@ -670,19 +671,20 @@ if RZcont==1:
     #tmpfld=B11[:,0,:]
     #tmpfld=dPSIdR
     #tmpfld=dPSIdZ
-    tmpfld=PSIPm.copy()
+    #tmpfld=PSIPm.copy()
     #tmpfld=dPSIdZ.copy()
     #tmpfld=nREm
     #tmpfld=ReER.copy()
     #tmpfld=BZm.copy()
+    tmpfld=flagm.copy()
 
     #tmpfld=tmpfld[:,0,:]
 
     #tmpfld=tmpfld/(bo*lo**2)
     
-    tmpfld=np.ma.masked_where(flagm<1,tmpfld)
+    #tmpfld=np.ma.masked_where(flagm<1,tmpfld)
     
-    tmpfld1=PSIPm.copy()
+    #tmpfld1=PSIPm.copy()
     
     vmin=np.min(tmpfld)
     vmax=np.max(tmpfld)
@@ -699,7 +701,7 @@ if RZcont==1:
             vmax=np.abs(vmin)
     
     
-    levs=np.linspace(vmin,vmax,50)
+    levs=np.linspace(vmin,vmax,3)
     #levs=10**levs10
     
     #ct=ax.contourf(RReg,ZZeg,tmpfld,vmin=np.min(tmpfld),vmax=np.max(tmpfld))
@@ -714,6 +716,8 @@ if RZcont==1:
     
     #contour=contour_generator(RRm,ZZm,RHON)
     #RZcontour=contour.lines(1)[0]
+    
+    #ax.axis([4,5,4,5])
     
     #ax.plot([1.6],[-0.75],'rx')
     #ax.plot(R0,Z0,'k+')

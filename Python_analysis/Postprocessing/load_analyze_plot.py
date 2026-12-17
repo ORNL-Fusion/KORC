@@ -14,22 +14,6 @@ me = 9.10938356E-31 #% Electron mass (kg)
 ep0 = 8.854E-12 #% Electric permitivity [C**2/(N*m**2)]
 re = qe**2/(4*np.pi*ep0*me*c**2) #% classical electron radius (m)
 
-#%% open Eric's matlab file for DIII-D magnetic field
-
-on_nersc=1
-if on_nersc==0:
-    filename='/home/21b/ExperimentalInputs/DIIID/200236/Matts_Bfield_data.mat'
-
-    mat=sci.io.loadmat(filename)
-
-    Rlim=mat['RLim']
-    Zlim=mat['ZLim']
-
-    Rlim[3]=Rlim[2]
-    Rlim[4]=Rlim[2]
-    Rlim[5]=Rlim[2]
-    Rlim[6]=Rlim[2]
-
 #%%loading data from KORC output file
 
 dir_num=1
@@ -44,18 +28,13 @@ dir_num=1
 #run_directory=['/home/21b/KORC/test/elong_trans/rank_1']
 #run_directory=['/home/21b/KORC/test/TGLF_DRR/tmp']
 #run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TGLF_DRR/TEST1']
-<<<<<<< HEAD
-#run_directory=['/home/21b/KORC/test/iter_sol_wall/rank_1']
-<<<<<<< HEAD
-=======
 #run_directory=['/home/21b/KORC/test/cth/rank_1']
-run_directory=['/home/21b/KORC/test/fio_m3dc1_alpha/rank_1']
-=======
+run_directory=['/home/21b/KORC/test/iter_sol_wall/rank_1']
+
 
 for kk in range(0,dir_num):
->>>>>>> 71dc31e4225d798763d5bfd7e26240b455fc2271
 
-    #filename=r"../"+run_directory[kk]+"/simulation_parameters.h5"
+    filename=run_directory[kk]+"/simulation_parameters.h5"
     
     with h5py.File(filename,'r') as f:
         num_snapshots=f['simulation']['num_snapshots'][0]+1  
@@ -63,6 +42,8 @@ for kk in range(0,dir_num):
         output_cadence=f['simulation']['output_cadence'][0]
         t_steps_tot=f['simulation']['t_steps'][0]
         ppp=f['species']['ppp'][0]
+        mass=f['species']['m'][0]
+        charge=np.abs(f['species']['q'][0])
         orbit_model=[x.decode() for x in f['simulation']['orbit_model']][0]
         field_eval=[x.decode() for x in f['simulation']['field_eval']][0]
         field_model=[x.decode() for x in f['simulation']['field_model']][0]
@@ -356,19 +337,14 @@ useextfield=1
 if useextfield==1:
 
     #filename=r"/home/21b/KORC_RUNS/LOCAL/TEST2/AORSA_D3D_171089_200MHz_EFITgrid.h5"
-<<<<<<< HEAD
-<<<<<<< HEAD
+    #filename=r"../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
+    #filename=r"../../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
+    #filename='/home/21b/KORC/test/iter_sol_wall/ITER_IMAS.h5'
+    #filename="/home/21b/KORC/test/cth/CTH_22021641_1.62_0.vmec.h5"
     #filename=r"../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
     #filename=r"../../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
     filename='/home/21b/KORC/test/iter_sol_wall/ITER_IMAS.h5'
-=======
-    filename=r"/home/21b/KORC/test/cth/CTH_22021641_1.62_0.vmec.h5"
->>>>>>> main
-=======
-    #filename=r"../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
-    #filename=r"../../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
-    filename='/home/21b/KORC/test/iter_sol_wall/ITER_IMAS.h5'
->>>>>>> 71dc31e4225d798763d5bfd7e26240b455fc2271
+
     
     with h5py.File(filename,'r') as f:
         NR=int(f['NR'][0])           
@@ -419,37 +395,26 @@ if useextfield==1:
     
     timeind=39
     
-<<<<<<< HEAD
-    interp_psip = RegularGridInterpolator((Rg,Zg), np.transpose(PSIp),method='cubic')
-    
-    dpsipdz,dpsipdr=np.gradient(PSIp,Zg,Rg)
-    
-    BR_g=-dpsipdz*np.divide(1,RRg)
-    BZ_g=dpsipdr*np.divide(1,RRg)
-    BPHI_g=-B0*R0/RRg#np.divide(1,RRg)
-    
     interp_field=0
     if interp_field==1:
-=======
-    if (Axisymmetric):
-        interp_psip = RegularGridInterpolator((Rg,Zg), np.transpose(PSIp),method='cubic')
-        
-        dpsipdz,dpsipdr=np.gradient(PSIp,Zg,Rg)
-        
-        BR_g=-dpsipdz*np.divide(1,RRg)
-        BZ_g=dpsipdr*np.divide(1,RRg)
-        BPHI_g=-B0*R0/RRg#np.divide(1,RRg)
-        
->>>>>>> main
-        interp_br = RegularGridInterpolator((Rg,Zg), np.transpose(BR_g[:,:]),method='cubic')
-        interp_bz = RegularGridInterpolator((Rg,Zg), np.transpose(BZ_g[:,:]),method='cubic')
-        
-        Rq=1.7
-        Zq=0.
-        
-        psip_q=interp_psip([Rq,Zq])
-        br_q=interp_br([Rq,Zq])
-        bz_q=interp_bz([Rq,Zq])
+      if (Axisymmetric):
+          interp_psip = RegularGridInterpolator((Rg,Zg), np.transpose(PSIp),method='cubic')
+          
+          dpsipdz,dpsipdr=np.gradient(PSIp,Zg,Rg)
+          
+          BR_g=-dpsipdz*np.divide(1,RRg)
+          BZ_g=dpsipdr*np.divide(1,RRg)
+          BPHI_g=-B0*R0/RRg#np.divide(1,RRg)
+          
+          interp_br = RegularGridInterpolator((Rg,Zg), np.transpose(BR_g[:,:]),method='cubic')
+          interp_bz = RegularGridInterpolator((Rg,Zg), np.transpose(BZ_g[:,:]),method='cubic')
+          
+          Rq=1.7
+          Zq=0.
+          
+          psip_q=interp_psip([Rq,Zq])
+          br_q=interp_br([Rq,Zq])
+          bz_q=interp_bz([Rq,Zq])
     
 #%% analytic fields
 
@@ -519,7 +484,7 @@ if orbit_model[0:2]=='FO':
     vpll=(vx*bX+vy*bY+vz*bZ)/bmag
     vperp=np.sqrt(vmag**2-vpll**2)
     
-    mu=(me*vperp*g)**2/(2*me*bmag)
+    mu=(mass*vperp*g)**2/(2*mass*bmag)
     
 elif orbit_model[0:2]=='GC':
     
@@ -529,24 +494,25 @@ elif orbit_model[0:2]=='GC':
     bmag=np.sqrt(bR**2+bPHI**2+bZ**2)
     bpol=np.sqrt(bR**2+bZ**2)
     vmag=c*np.sqrt(1-(1/g)**2)
-    pmag=me*c*np.sqrt(g**2-1)
+    pmag=mass*c*np.sqrt(g**2-1)
     vperp=vmag*np.sin(np.radians(eta))
     vpll=vmag*np.cos(np.radians(eta))
     
+    graw=np.sqrt(1+(ppll/(mass*c))**2+2*bmag*mu/(mass*c**2))
+    if (graw!=g).any():
+        raise SystemExit("Output gamma not equal to gamma from raw GC variables")
+    
 theta_geo=np.atan2(zz,R-R0)
 
-<<<<<<< HEAD
+
 if (field_model != 'M3D_C1') and (field_eval == 'eqn'):
     rm=np.sqrt((R-R0)**2+((zz-Z0)/kappa)**2)
-<<<<<<< HEAD
-=======
+
 if (field_eval=='eqn'):
     rm=np.sqrt((R-R0)**2+((zz-Z0)/kappa)**2)
 else:
     rm=np.sqrt((R-R0)**2+(zz-Z0)**2)
->>>>>>> main
-=======
->>>>>>> 71dc31e4225d798763d5bfd7e26240b455fc2271
+
 
 confined=np.sum(flagCon,axis=1)
 Energetic=np.sum(flagCol,axis=1)
@@ -575,50 +541,27 @@ if 'flagRE' in outputs_list:
   flagSecondary[:,flagRE[-1,:]<1]=0
   Secondary=np.sum(flagSecondary,axis=1)
 
-<<<<<<< HEAD
-Ipart=qe*vpll*bPHI/(2*np.pi*R*bmag)
-Ipart_decon=Ipart.copy()
-Ipart[flagActive==0]=0
-Itot=np.sum(Ipart,axis=1)
-Ipri=np.sum(Ipart*flagPrimary,axis=1)
-Isec=np.sum(Ipart*flagSecondary,axis=1)
-
-Ipart_decon[flagDecon==0]=0
-Itot_decon=np.sum(Ipart_decon,axis=1)
-
-IPOLpart=qe*vpll*bpol/(2*np.pi*R*bmag)
-IPOLpart_decon=IPOLpart.copy()
-IPOLpart[flagActive==0]=0
-IPOLtot=np.sum(IPOLpart,axis=1)
-
-IPOLpart_decon[flagDecon==0]=0
-IPOLtot_decon=np.sum(IPOLpart_decon,axis=1)
-<<<<<<< HEAD
-=======
-  Ipart=qe*vpll*bPHI/(2*np.pi*R*bmag)
+  Ipart=charge*vpll*bPHI/(2*np.pi*R*bmag)
   Ipart[flagActive==0]=0
   Itot=np.sum(Ipart,axis=1)
   Ipri=np.sum(Ipart*flagPrimary,axis=1)
   Isec=np.sum(Ipart*flagSecondary,axis=1)
 
-  IPOLpart=qe*vpll*bpol/(2*np.pi*R*bmag)
+  IPOLpart=charge*vpll*bpol/(2*np.pi*R*bmag)
   IPOLpart[flagActive==0]=0
   IPOL=np.sum(IPOLpart,axis=1)
->>>>>>> main
-=======
->>>>>>> 71dc31e4225d798763d5bfd7e26240b455fc2271
 
 
-#KE=me*c**2/qe*np.sum((g-1)*flagActive)
-#KEtot=me*c**2/qe*np.sum((1-1)*flagRE)
+#KE=mass*c**2/charge*np.sum((g-1)*flagActive)
+#KEtot=mass*c**2/charge*np.sum((1-1)*flagRE)
 
-K=(g-1)*(me*c**2/qe)
+K=(g-1)*(mass*c**2/charge)
 
-GR=vperp/(qe*bmag/(me*g))
+GR=vperp/(charge*bmag/(mass*g))
 
 #%% Calculate and save facetted wall impacts
 
-calc_impacts=1
+calc_impacts=0
 if calc_impacts==1:
 
     # 1. Base Configuration
@@ -1170,7 +1113,7 @@ plot_br=0
 plot_bz=0
 plot_bphi=0
 plot_psip=0
-plot_histRZ_ext=0
+plot_histRZ_ext=1
 plot_histKeta=0
 plot_histK=0
 plot_histeta=0
@@ -1187,10 +1130,10 @@ plot_deconhist=0
 plot_inc_ang=0
 tmpplot=0
 plot_psi=0
-plot_histRZ_m3dc1=1
+plot_histRZ_m3dc1=0
 plotallangle_fourplot = 0
 plot_histtmp = 0
-plot_evoI = 1
+plot_evoI = 0
 plot_evoRE = 0
 
 timeind_p=0
@@ -2542,15 +2485,9 @@ if plot_histKeta==1:
     #plt.gca().set_aspect('equal')
     ax.set_xscale('log')
     
-<<<<<<< HEAD
-<<<<<<< HEAD
-    plt.savefig("Ketahist_DIIID.png", format="png", bbox_inches="tight")
-=======
+
     plt.savefig("Ketahist.png", format="png", bbox_inches="tight")
->>>>>>> main
-=======
-    plt.savefig("Ketahist_DIIID.png", format="png", bbox_inches="tight")
->>>>>>> 71dc31e4225d798763d5bfd7e26240b455fc2271
+
     plt.show()
     
 if plot_histK==1:
@@ -2820,7 +2757,7 @@ if plot_histRZ_ext==1:
     
     
     plotden=0
-    plotconfined=0
+    plotconfined=1
     
     if plotden==0:
         if plotconfined==1:

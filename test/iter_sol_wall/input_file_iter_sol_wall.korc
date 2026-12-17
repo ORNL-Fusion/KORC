@@ -6,7 +6,7 @@
   reinit = F
     ! Begin a new simulation, reinitializing from restart file stat
   load_balance = F
-  simulation_time = 1.e-4
+  simulation_time = 1.e-6
     ! Total aimed simulation time in seconds   
     ! Run 10 mu s If transients exist put 5 extra mu s.
   snapshot_frequency = 1.e-6
@@ -53,9 +53,9 @@
 
 &plasma_species
   runaway = T
-  ppp = 10000
+  ppp = 100
     ! Number of particles per process (mpi)
-  pinit = 10000
+  pinit = 100
     ! Number of particles initialized per process (for inclusion of sources)
   q = 2.0
     ! Electric charge
