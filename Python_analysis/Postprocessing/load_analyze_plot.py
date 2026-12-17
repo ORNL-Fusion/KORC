@@ -46,9 +46,14 @@ dir_num=1
 #run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TGLF_DRR/TEST1']
 <<<<<<< HEAD
 #run_directory=['/home/21b/KORC/test/iter_sol_wall/rank_1']
+<<<<<<< HEAD
 =======
 #run_directory=['/home/21b/KORC/test/cth/rank_1']
 run_directory=['/home/21b/KORC/test/fio_m3dc1_alpha/rank_1']
+=======
+
+for kk in range(0,dir_num):
+>>>>>>> 71dc31e4225d798763d5bfd7e26240b455fc2271
 
     #filename=r"../"+run_directory[kk]+"/simulation_parameters.h5"
     
@@ -352,12 +357,18 @@ if useextfield==1:
 
     #filename=r"/home/21b/KORC_RUNS/LOCAL/TEST2/AORSA_D3D_171089_200MHz_EFITgrid.h5"
 <<<<<<< HEAD
+<<<<<<< HEAD
     #filename=r"../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
     #filename=r"../../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
     filename='/home/21b/KORC/test/iter_sol_wall/ITER_IMAS.h5'
 =======
     filename=r"/home/21b/KORC/test/cth/CTH_22021641_1.62_0.vmec.h5"
 >>>>>>> main
+=======
+    #filename=r"../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
+    #filename=r"../../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
+    filename='/home/21b/KORC/test/iter_sol_wall/ITER_IMAS.h5'
+>>>>>>> 71dc31e4225d798763d5bfd7e26240b455fc2271
     
     with h5py.File(filename,'r') as f:
         NR=int(f['NR'][0])           
@@ -527,12 +538,15 @@ theta_geo=np.atan2(zz,R-R0)
 <<<<<<< HEAD
 if (field_model != 'M3D_C1') and (field_eval == 'eqn'):
     rm=np.sqrt((R-R0)**2+((zz-Z0)/kappa)**2)
+<<<<<<< HEAD
 =======
 if (field_eval=='eqn'):
     rm=np.sqrt((R-R0)**2+((zz-Z0)/kappa)**2)
 else:
     rm=np.sqrt((R-R0)**2+(zz-Z0)**2)
 >>>>>>> main
+=======
+>>>>>>> 71dc31e4225d798763d5bfd7e26240b455fc2271
 
 confined=np.sum(flagCon,axis=1)
 Energetic=np.sum(flagCol,axis=1)
@@ -579,6 +593,7 @@ IPOLtot=np.sum(IPOLpart,axis=1)
 
 IPOLpart_decon[flagDecon==0]=0
 IPOLtot_decon=np.sum(IPOLpart_decon,axis=1)
+<<<<<<< HEAD
 =======
   Ipart=qe*vpll*bPHI/(2*np.pi*R*bmag)
   Ipart[flagActive==0]=0
@@ -590,6 +605,8 @@ IPOLtot_decon=np.sum(IPOLpart_decon,axis=1)
   IPOLpart[flagActive==0]=0
   IPOL=np.sum(IPOLpart,axis=1)
 >>>>>>> main
+=======
+>>>>>>> 71dc31e4225d798763d5bfd7e26240b455fc2271
 
 
 #KE=me*c**2/qe*np.sum((g-1)*flagActive)
@@ -2526,10 +2543,14 @@ if plot_histKeta==1:
     ax.set_xscale('log')
     
 <<<<<<< HEAD
+<<<<<<< HEAD
     plt.savefig("Ketahist_DIIID.png", format="png", bbox_inches="tight")
 =======
     plt.savefig("Ketahist.png", format="png", bbox_inches="tight")
 >>>>>>> main
+=======
+    plt.savefig("Ketahist_DIIID.png", format="png", bbox_inches="tight")
+>>>>>>> 71dc31e4225d798763d5bfd7e26240b455fc2271
     plt.show()
     
 if plot_histK==1:
