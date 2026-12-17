@@ -41,6 +41,7 @@ configure_file(${CMAKE_SOURCE_DIR}/test/cth/korc_cth.sh.in ${CMAKE_BINARY_DIR}/c
 configure_file(${CMAKE_SOURCE_DIR}/test/fio_m3dc1/korc_fio_m3dc1.sh.in ${CMAKE_BINARY_DIR}/fio_m3dc1_test/korc_fio_m3dc1.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/fio_m3dc1_alpha/korc_fio_m3dc1_alpha.sh.in ${CMAKE_BINARY_DIR}/fio_m3dc1_alpha_test/korc_fio_m3dc1_alpha.sh)
 configure_file(${CMAKE_SOURCE_DIR}/test/heat_orbits/korc_heat_orbits.sh.in ${CMAKE_BINARY_DIR}/heat_orbits_test/korc_heat_orbits.sh)
+configure_file(${CMAKE_SOURCE_DIR}/test/fp_aval_flat_wall/korc_fp_aval_flat_wall.sh.in ${CMAKE_BINARY_DIR}/fp_aval_flat_wall_test/korc_fp_aval_flat_wall.sh)
 
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/egyro_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/elong_trans_test)
@@ -52,6 +53,7 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/cth_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/fio_m3dc1_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/fio_m3dc1_alpha_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/heat_orbits_test)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/fp_aval_flat_wall_test)
 file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/bin/unit_test)
 
 foreach(RANK IN ITEMS 1 2 4)
@@ -70,6 +72,11 @@ foreach(RANK IN ITEMS 1 2 4)
 	      COMMAND ${CMAKE_BINARY_DIR}/TGLF_DRR_test/korc_TGLF_DRR.sh ${RANK}
               WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
     set_tests_properties (TGLF_DRR_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
+
+    add_test (NAME fp_aval_flat_wall_test_${RANK}
+	      COMMAND ${CMAKE_BINARY_DIR}/fp_aval_flat_wall_test/korc_fp_aval_flat_wall.sh ${RANK}
+              WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+    set_tests_properties (fp_aval_flat_wall_test_${RANK} PROPERTIES PROCESSORS ${RANK} ENVIRONMENT "${TEST_ENV}")
 
     if(USE_PSPLINE)
       add_test (NAME mars_test_${RANK}
