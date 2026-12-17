@@ -14,22 +14,6 @@ me = 9.10938356E-31 #% Electron mass (kg)
 ep0 = 8.854E-12 #% Electric permitivity [C**2/(N*m**2)]
 re = qe**2/(4*np.pi*ep0*me*c**2) #% classical electron radius (m)
 
-#%% open Eric's matlab file for DIII-D magnetic field
-
-on_nersc=1
-if on_nersc==0:
-    filename='/home/21b/ExperimentalInputs/DIIID/200236/Matts_Bfield_data.mat'
-
-    mat=sci.io.loadmat(filename)
-
-    Rlim=mat['RLim']
-    Zlim=mat['ZLim']
-
-    Rlim[3]=Rlim[2]
-    Rlim[4]=Rlim[2]
-    Rlim[5]=Rlim[2]
-    Rlim[6]=Rlim[2]
-
 #%%loading data from KORC output file
 
 dir_num=1
@@ -51,7 +35,6 @@ run_directory=['/home/21b/KORC/test/fp_aval_flat_wall/rank_1']
 
 for kk in range(0,dir_num):
 
-    #filename=r"../"+run_directory[kk]+"/simulation_parameters.h5"
     filename=run_directory[kk]+"/simulation_parameters.h5"
     
     with h5py.File(filename,'r') as f:
@@ -60,6 +43,8 @@ for kk in range(0,dir_num):
         output_cadence=f['simulation']['output_cadence'][0]
         t_steps_tot=f['simulation']['t_steps'][0]
         ppp=f['species']['ppp'][0]
+        mass=f['species']['m'][0]
+        charge=np.abs(f['species']['q'][0])
         orbit_model=[x.decode() for x in f['simulation']['orbit_model']][0]
         field_eval=[x.decode() for x in f['simulation']['field_eval']][0]
         field_model=[x.decode() for x in f['simulation']['field_model']][0]
@@ -356,7 +341,14 @@ if useextfield==1:
     #filename=r"/home/21b/KORC/test/cth/CTH_22021641_1.62_0.vmec.h5"
     #filename=r"../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
     #filename=r"../../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
+    #filename=r"../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
+    #filename=r"../../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
+    #filename='/home/21b/KORC/test/iter_sol_wall/ITER_IMAS.h5'
+    #filename="/home/21b/KORC/test/cth/CTH_22021641_1.62_0.vmec.h5"
+    #filename=r"../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
+    #filename=r"../../"+run_directory[0]+"/DIII_200236_MARS_CaseA.h5"
     filename='/home/21b/KORC/test/iter_sol_wall/ITER_IMAS.h5'
+
     
     with h5py.File(filename,'r') as f:
         NR=int(f['NR'][0])           
@@ -496,7 +488,7 @@ if orbit_model[0:2]=='FO':
     vpll=(vx*bX+vy*bY+vz*bZ)/bmag
     vperp=np.sqrt(vmag**2-vpll**2)
     
-    mu=(me*vperp*g)**2/(2*me*bmag)
+    mu=(mass*vperp*g)**2/(2*mass*bmag)
     
 elif orbit_model[0:2]=='GC':
     
@@ -506,16 +498,25 @@ elif orbit_model[0:2]=='GC':
     bmag=np.sqrt(bR**2+bPHI**2+bZ**2)
     bpol=np.sqrt(bR**2+bZ**2)
     vmag=c*np.sqrt(1-(1/g)**2)
-    pmag=me*c*np.sqrt(g**2-1)
+    pmag=mass*c*np.sqrt(g**2-1)
     vperp=vmag*np.sin(np.radians(eta))
     vpll=vmag*np.cos(np.radians(eta))
     
+    graw=np.sqrt(1+(ppll/(mass*c))**2+2*bmag*mu/(mass*c**2))
+    if (graw!=g).any():
+        raise SystemExit("Output gamma not equal to gamma from raw GC variables")
+    
 theta_geo=np.atan2(zz,R-R0)
+
 
 if (field_model != 'M3D_C1') and (field_eval == 'eqn'):
     rm=np.sqrt((R-R0)**2+((zz-Z0)/kappa)**2)
+
+if (field_eval=='eqn'):
+    rm=np.sqrt((R-R0)**2+((zz-Z0)/kappa)**2)
 else:
     rm=np.sqrt((R-R0)**2+(zz-Z0)**2)
+
 
 confined=np.sum(flagCon,axis=1)
 Energetic=np.sum(flagCol,axis=1)
@@ -563,12 +564,12 @@ if 'flagRE' in outputs_list:
   IPOLtot_decon=np.sum(IPOLpart_decon,axis=1)
 
 
-#KE=me*c**2/qe*np.sum((g-1)*flagActive)
-#KEtot=me*c**2/qe*np.sum((1-1)*flagRE)
+#KE=mass*c**2/charge*np.sum((g-1)*flagActive)
+#KEtot=mass*c**2/charge*np.sum((1-1)*flagRE)
 
-K=(g-1)*(me*c**2/qe)
+K=(g-1)*(mass*c**2/charge)
 
-GR=vperp/(qe*bmag/(me*g))
+GR=vperp/(charge*bmag/(mass*g))
 
 #%% Calculate and save facetted wall impacts
 
@@ -1124,8 +1125,8 @@ plot_br=0
 plot_bz=0
 plot_bphi=0
 plot_psip=0
-plot_histRZ_ext=0
-plot_histKeta=1
+plot_histRZ_ext=1
+plot_histKeta=0
 plot_histK=0
 plot_histeta=0
 plot_evoCon_DiMES=0
@@ -1145,7 +1146,7 @@ plot_histRZ_m3dc1=0
 plotallangle_fourplot = 0
 plot_histtmp = 0
 plot_evoI = 0
-plot_evoRE = 1
+plot_evoRE = 0
 
 timeind_p=1
 timeind_g=0
@@ -2767,7 +2768,7 @@ if plot_histRZ_ext==1:
     
     
     plotden=0
-    plotconfined=0
+    plotconfined=1
     
     if plotden==0:
         if plotconfined==1:
