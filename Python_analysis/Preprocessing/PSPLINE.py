@@ -24,6 +24,7 @@ tnorm=2.40399510841569e-12
 
 #filename='/home/21b/ExperimentalInputs/ARC/MARS/42533M20_geqdsk_t=1.631'
 filename='/home/21b/KORC/test/d3d_sol_wall/g131041.2403'
+filename='/home/21b/ExperimentalInputs/DIIID/981836/g981836.02021'
 
 geq = EFITutils.geq(filename)
 geq.setup_bfield()

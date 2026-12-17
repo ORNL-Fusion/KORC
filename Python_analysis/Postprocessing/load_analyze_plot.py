@@ -47,6 +47,7 @@ dir_num=1
 #run_directory=['/home/21b/KORC/test/cth/rank_1']
 #run_directory=['/home/21b/KORC/test/fio_m3dc1_alpha/rank_1']
 #run_directory=['/home/21b/KORC/test/iter_sol_wall/rank_1']
+run_directory=['/home/21b/KORC/test/fp_aval_flat_wall/rank_1']
 
 for kk in range(0,dir_num):
 
@@ -67,7 +68,7 @@ for kk in range(0,dir_num):
         tnorm=f['scales']['t'][0]
         Lnorm=f['scales']['l'][0]
         if field_model != 'M3D_C1':
-            Axisymmetric=f['fields']['Axisymmetric'][0]
+            #Axisymmetric=f['fields']['Axisymmetric'][0]
             B0=f['fields']['Bo'][0]
             E0=f['fields']['Eo'][0]
             R0=f['fields']['Ro'][0]
@@ -347,7 +348,7 @@ for kk in range(0,dir_num):
 
 #%% open KORC field file
 
-useextfield=1
+useextfield=0
 
 if useextfield==1:
 
@@ -571,7 +572,7 @@ GR=vperp/(qe*bmag/(me*g))
 
 #%% Calculate and save facetted wall impacts
 
-calc_impacts=1
+calc_impacts=0
 if calc_impacts==1:
 
     # 1. Base Configuration
@@ -1124,7 +1125,7 @@ plot_bz=0
 plot_bphi=0
 plot_psip=0
 plot_histRZ_ext=0
-plot_histKeta=0
+plot_histKeta=1
 plot_histK=0
 plot_histeta=0
 plot_evoCon_DiMES=0
@@ -1140,19 +1141,20 @@ plot_deconhist=0
 plot_inc_ang=0
 tmpplot=0
 plot_psi=0
-plot_histRZ_m3dc1=1
+plot_histRZ_m3dc1=0
 plotallangle_fourplot = 0
 plot_histtmp = 0
-plot_evoI = 1
-plot_evoRE = 0
+plot_evoI = 0
+plot_evoRE = 1
 
-timeind_p=0
+timeind_p=1
 timeind_g=0
 
 #tloss=time[12]
-t0=1.594691872596741e+00
+#t0=1.594691872596741e+00
+t0=0
 
-need_exp_data=2
+need_exp_data=0
 if need_exp_data==1:
     filename_ip = '/home/21b/KORC_RUNS/FROM_PERLMUTTER/TEST21/ip177031.txt'
     # Downsampling option: 1 means keep all rows, 2 means take every second row, etc.
@@ -1230,7 +1232,7 @@ if plot_evoRE==1:
 
     
     ax.legend(loc='upper left', frameon=False, fontsize=12)
-    ax.set_xlim([t0,t0+0.0105])
+    #ax.set_xlim([t0,t0+0.0105])
     ax.set(xlabel='$t (\\mathrm{s})$')
     ax.grid()
     

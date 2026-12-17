@@ -5,12 +5,12 @@
     ! Append simulation results after previous simulation_time reached
   reinit = F
     ! Begin a new simulation, reinitializing from restart file stat
-  simulation_time = 5.e-2
+  simulation_time = 5.e-4
     ! Total aimed simulation time in seconds   
     ! Run 10 mu s If transients exist put 5 extra mu s.
-  snapshot_frequency = 1.e-4
+  snapshot_frequency = 5.e-4
     ! Time between snapshots in seconds
-  dt = 1.e0
+  dt = 2.e4
     ! Time step as fraction of relativistic gyro-period
   minimum_particle_energy = 1.0e+04 
     ! Minimum energy of simulated particles in eV
@@ -45,28 +45,25 @@
     ! Set for plasma_model='ANALYTICAL'. Can be 'interp' or 'eqn',
     ! where 'eqn' evaluates particle fields at particle positions and
     ! 'interp' interpolates precomputed fields.
-  FokPlan = F
+  FokPlan = T
+  SameRandSeed = T
 /
 
 &plasma_species
   runaway = T
-  ppp = 1000
+  ppp = 10000
     ! Number of particles per process (mpi)
-  pinit = 100
+  pinit = 500
     ! Number of particles initialized per process (for inclusion of sources)
   q = -1.0
     ! Electric charge
   m = 1.0
     ! In units of electron mass
-  spatial_distribution = 'TORUS'
+  spatial_distribution = 'TRACER'
     ! Options are: 'UNIFORM', 'DISK', 'TORUS', 'EXPONENTIAL-TORUS',
     ! 'GAUSSIAN-TORUS', 'ELLIPTIC-TORUS', 'EXPONENTIAL-ELLIPTIC-TORUS',
     ! 'GAUSSIAN-ELLIPTICAL-TORUS', '2D-GAUSSIAN-ELLIPTIC-TORUS-MH',
     ! 'AVALANCHE-4D','TRACER','SPONG-3D','HOLLMANN-3D'
-  Ro=1.6
-  Zo=0.
-  r_inner=0.
-  r_outter=1.
   energy_distribution = 'MONOENERGETIC'
     ! Options are: 'MONOENERGETIC', 'THERMAL', 'AVALANCHE', 
     ! 'EXPERIMENTAL', and 'UNIFORM'
@@ -86,16 +83,10 @@
     ! In V/m
   current_direction = 'PARALLEL' 
     ! 'PARALLEL' or 'ANTI-PARALLEL'
-  Bo = 2.2
+  Bo = 39
     ! In Teslas. ITER: 5.42 DIII-D: 2.19
-  qo=1.5
-  qa=5.0
   major_radius = 1.6 
     ! Major radius in meters. ITER: 6.5 DIII-D: 1.6
-  minor_radius = 1.6
-  FlatWall = 2
-    ! 1:HFS, 2:LFS, 3:Top, 4:Bot
-  RZwall = 2.6
 /
 
 &plasmaProfiles
@@ -103,12 +94,11 @@
   ne_profile = 'FLAT' 
     ! Options are 'FLAT','POLYNOMIAL','RE-EVO','RE-EVO1','RE-EVO-PSI'
   neo = 1.E21 
-  n_ne = 1.E21 !large angle collision operator has this used for setting smallest collisional time scale
     ! In m^-3
   
   Te_profile = 'FLAT' 
     ! Options are 'FLAT' and 'POLYNOMIAL'
-  Teo = 2. 
+  Teo = 2000. 
     ! In eV
   
   Zeff_profile = 'FLAT' 
@@ -118,9 +108,9 @@
 /
 
 &CollisionParamsSingleSpecies
-  Te_sing = 2000.e0 
+  Te_sing = 2.e3 
     ! Background electron temperature in eV
-  Ti_sing = 2000.e0
+  Ti_sing = 2.e3
     ! Background ion temperature in eV
   ne_sing = 1.E21 
     ! Background electron density in m^-3
@@ -133,18 +123,16 @@
   Clog_model = 2
     ! 0 is HESSLOW, 1 is CONSTANT, 2 is MCDEVITT
   sample_test = F
-  min_secRE_therm = T
+  min_secRE_therm = F
   energy_diffusion = T
-  FP_bremsstrahlung = F
-  Clog_const = 20.0
+  FP_bremsstrahlung = T
 /
-
 
 &CollisionParamsMultipleSpecies
   num_impurity_species = 1
-  Te_mult = 2000.e0
+  Te_mult = 2.e3
   ne_mult = 1.E21
   Zo_mult = 10.0
   Zj_mult = 1.0
-  nz_mult = 0.E20
+  nz_mult = 1.E20
 /
