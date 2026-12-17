@@ -786,6 +786,7 @@ module korc_types
      REAL(rp),DIMENSION(2) :: DiMESdims
      INTEGER :: FlatWall
      REAL(rp) :: RZwall
+     REAL(rp) :: Zxpt
      INTEGER :: field_period
 
   END TYPE FIELDS

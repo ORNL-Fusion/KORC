@@ -1,0 +1,23 @@
+#!/bin/bash
+
+set -ex
+
+#define input file
+INPUT_FILE="${CMAKE_SOURCE_DIR}/test/iter_sol_wall_FO/input_file_iter_sol_wall_FO.korc"
+#define output directory
+OUT_DIR="iter_sol_wall_FO_test/rank_$1"
+
+#check that output directory doesn't exist so bash doesn't complain
+if [ ! -d $OUT_DIR ]; then
+  mkdir -p $OUT_DIR
+fi
+if [ ! -f ITER_IMAS.h5 ]; then
+  ln -s ${CMAKE_SOURCE_DIR}/test/iter_sol_wall_FO/ITER_IMAS.h5 ITER_IMAS.h5
+fi
+
+${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} $1 ${TEST_WRAPPER} ./xkorc $INPUT_FILE $OUT_DIR/
+
+for i in $(seq 0 $(($1-1)));
+do
+  h5diff -r -p 0.000008 $OUT_DIR/file_$i.h5 ${CMAKE_SOURCE_DIR}/test/iter_sol_wall_FO/rank_$1/file_$i.h5
+done
