@@ -29,7 +29,7 @@ dir_num=1
 #run_directory=['/home/21b/KORC/test/TGLF_DRR/tmp']
 #run_directory=['/home/21b/KORC_RUNS/FROM_PERLMUTTER/TGLF_DRR/TEST1']
 #run_directory=['/home/21b/KORC/test/cth/rank_1']
-run_directory=['/home/21b/KORC/test/iter_sol_wall/rank_1']
+run_directory=['/home/21b/KORC/test/iter_sol_wall_FO/rank_1']
 
 
 for kk in range(0,dir_num):
@@ -1136,7 +1136,7 @@ plot_histtmp = 0
 plot_evoI = 0
 plot_evoRE = 0
 
-timeind_p=0
+timeind_p=1
 timeind_g=0
 
 #tloss=time[12]

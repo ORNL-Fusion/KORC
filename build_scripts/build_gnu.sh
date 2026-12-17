@@ -22,9 +22,9 @@ export CXX=/usr/bin/g++-11
 export FC=/usr/bin/gfortran-11
 
 SANITIZE_FLAG="OFF"
-if [ "$BUILD_TYPE" = "Debug" ]; then
-  SANITIZE_FLAG="ON"
-fi
+#if [ "$BUILD_TYPE" = "Debug" ]; then
+#  SANITIZE_FLAG="ON"
+#fi
 
 cmake -DCMAKE_BUILD_TYPE:String=$BUILD_TYPE \
       -DCMAKE_PREFIX_PATH="$HDF5_DIR" \
